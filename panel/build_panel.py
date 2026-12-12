@@ -10,9 +10,13 @@ content/week-N/audio.txt    audio recap script
 content/week-N/glossary.csv term,definition
 content/exam/exam.html      interactive past-exam file (embedded as the Exam Week page)
 content/assessment-*/page.html  assessment planning pages
+panel-config.json assessments may add "due_date": "YYYY-MM-DD" (used by the Planner countdowns);
+  without it the build guesses a date from the "due" text (e.g. "Fri 9 Apr 2027", "Week 7 Monday").
+comms/*.md   coordination messages between unit chats and the coordinator (see COMMS.md);
+  shown on the Coordination page.
 Missing files show a placeholder.  Run:  python3 panel/build_panel.py
 """
-import csv, glob, json, os, re, sys
+import csv, datetime, glob, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "content")
 
@@ -22,6 +26,51 @@ def rd(p):
 def rows(p):
     t = rd(p)
     return [r for r in csv.reader(t.splitlines()) if len(r) >= 2 and any(r)] if t else []
+
+MONTHS = {m: i + 1 for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())}
+DAYS = {d: i for i, d in enumerate("mon tue wed thu fri sat sun".split())}
+
+def guess_due(text, weeks):
+    """Best-effort ISO date from free text such as 'Fri 9 Apr 2027' or 'Week 7 Monday'."""
+    t = text.lower()
+    m = re.search(r"(\d{1,2})(?:\s*-\s*\d{1,2})?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{4})", t)
+    if m:
+        try:
+            return datetime.date(int(m.group(3)), MONTHS[m.group(2)], int(m.group(1))).isoformat()
+        except ValueError:
+            pass
+    m = re.search(r"week\s+(\d+)(?:\s*,)?\s*(mon|tue|wed|thu|fri|sat|sun)?", t)
+    if m:
+        start = next((w.get("dates") for w in weeks if w.get("n") == int(m.group(1))), "")
+        if re.match(r"\d{4}-\d{2}-\d{2}$", start or ""):
+            d = datetime.date.fromisoformat(start)
+            return (d + datetime.timedelta(days=DAYS.get(m.group(2) or "mon", 0))).isoformat()
+    return ""
+
+def build_comms(folder):
+    """Parse comms/*.md: a '---' header of 'key: value' lines, then the body. See COMMS.md."""
+    msgs = []
+    for p in sorted(glob.glob(os.path.join(folder, "*.md"))):
+        name = os.path.basename(p)
+        if name.upper() in ("README.MD", "TEMPLATE.MD"):
+            continue
+        t = rd(p).replace("\r\n", "\n")
+        meta, body = {}, t
+        m = re.match(r"---\n(.*?)\n---\n?(.*)", t, re.S)
+        if m:
+            body = m.group(2)
+            for line in m.group(1).splitlines():
+                if ":" in line:
+                    k, v = line.split(":", 1)
+                    v = v.strip()
+                    if len(v) > 1 and v[0] == v[-1] == '"':
+                        v = v[1:-1]
+                    meta[k.strip().lower()] = v
+        meta["id"] = name[:-3]
+        meta["body"] = body.strip()
+        msgs.append(meta)
+    msgs.sort(key=lambda x: (x.get("date", ""), x["id"]))
+    return msgs
 
 def build_unit(uid, C):
     cfg = json.loads(rd(os.path.join(C, "panel-config.json")) or "{}")
@@ -36,6 +85,8 @@ def build_unit(uid, C):
             "audio": rd(os.path.join(d, "audio.txt")),
             "glossary": rows(os.path.join(d, "glossary.csv")),
         })
+    for a in cfg.get("assessments", []):
+        a["due_date"] = a.get("due_date") or guess_due(a.get("due", ""), cfg.get("weeks", []))
     assess = []
     for d in sorted(glob.glob(os.path.join(C, "assessment-*"))):
         assess.append({"name": os.path.basename(d)[11:].replace("-", " ").title(),
@@ -49,7 +100,7 @@ units = []
 for d in sorted(glob.glob(os.path.join(CONTENT, "*", "panel-config.json"))):
     uid = os.path.basename(os.path.dirname(d))
     units.append(build_unit(uid, os.path.dirname(d)))
-data = {"units": units, "version": (rd(os.path.join(ROOT, "VERSION")) or "1.0.0").strip()}
+data = {"units": units, "comms": build_comms(os.path.join(ROOT, "comms")), "version": (rd(os.path.join(ROOT, "VERSION")) or "1.0.0").strip()}
 tpl = rd(os.path.join(ROOT, "panel", "panel_template.html"))
 blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 out = tpl.replace("/*__DATA__*/null", blob).replace("__VERSION__", data["version"]) \

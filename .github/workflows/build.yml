@@ -2,7 +2,7 @@ name: Build and publish StudyToday
 on:
   push:
     branches: [main]
-    paths: ["content/**", "panel/**", "manifest.webmanifest", "icons/**"]
+    paths: ["content/**", "panel/**", "comms/**", "VERSION", "manifest.webmanifest", "icons/**"]
   workflow_dispatch:
 permissions:
   contents: write
