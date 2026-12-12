@@ -1,0 +1,23 @@
+Welcome to the Week 10 recap for Chemical Pathology 1: basic endocrinology, and calcium homeostasis.
+
+Start with the definition. A hormone is a chemical messenger that regulates the activity of another cell. If it travels in the blood, that is endocrine. Through a duct, exocrine. Through neurons, neurocrine. And to the cell next door, through interstitial fluid, paracrine.
+
+Hormones travel either free or bound. Water-soluble peptide and protein hormones travel free. Fat-soluble steroid and thyroid hormones need a carrier protein, such as albumin, cortisol-binding globulin, sex hormone-binding globulin or thyroxine-binding globulin. The carrier protects the hormone from enzymes and makes it more soluble. Remember, only the free hormone is active. And a package with a water-loving outside and a fat-loving inside is a micelle, not a carrier protein.
+
+We classify hormones by structure. Amines come from tyrosine or tryptophan, like adrenaline, thyroxine and melatonin. Peptides have fifty amino acids or fewer, like ADH and PTH. Proteins are larger, like insulin. Glycoproteins carry sugar, like LH and FSH. Steroids come from cholesterol, like cortisol and aldosterone. And fatty acid derivatives complete the list.
+
+Control is mostly negative feedback. The thyroid is the classic example. TRH from the hypothalamus drives TSH from the pituitary, which drives T4 and T3, which switch off both TRH and TSH. Positive feedback amplifies a signal to an endpoint, as in the coagulation cascade or oxytocin in labour. And always think about stress, time of day, menstrual cycle, menopause, diet and drugs when you read a hormone result.
+
+Now the pituitary. The anterior pituitary comes from Rathke's pouch and makes ACTH, TSH, LH and FSH, which are tropic hormones acting on other glands, plus growth hormone and prolactin, which act directly on tissues. The posterior pituitary makes nothing. It stores ADH and oxytocin made in the hypothalamus. Too much ADH is SIADH, with a low sodium and concentrated urine. Too little is diabetes insipidus, with polyuria, thirst and a high plasma osmolality, confirmed by a water deprivation test. After a big postpartum bleed, think Sheehan syndrome.
+
+Growth hormone is pulsatile, peaking at sleep onset, so a random level is rarely useful. Its indirect effects come through IGF-1. Too much before the growth plates close gives gigantism; after, acromegaly, confirmed when growth hormone fails to suppress after oral glucose.
+
+The adrenal cortex is salt, sugar and sex. The glomerulosa makes aldosterone, the hormone of sodium balance. The fasciculata makes cortisol, with its morning peak. The reticularis makes DHEA. Everything starts with cholesterol becoming pregnenolone under ACTH. The medulla makes adrenaline and noradrenaline from tyrosine; PNMT, switched on by cortisol, makes adrenaline. They are broken down by MAO and COMT to metanephrines and VMA. Learn the disorders: Conn, Cushing, congenital adrenal hyperplasia and Addison in the cortex; phaeochromocytoma and neuroblastoma in the medulla. The commonest cause of Cushing syndrome is steroid medication, and serum ACTH separates a pituitary cause from an adrenal tumour.
+
+The thyroid makes T4 and T3 from tyrosine. T3 is the more potent hormone. TSH is the best single screening test. In primary hypothyroidism T4 is low and TSH high; in primary hyperthyroidism T4 is high and TSH almost absent. A low TSH with a low T4 points to the pituitary.
+
+Finally, calcium. Ninety-nine percent is in bone. In plasma, about half is ionised and active. Low calcium raises PTH, which releases calcium from bone, holds it in the kidney, dumps phosphate, and activates vitamin D. Calcitonin does the opposite. The best marker of vitamin D stores is 25-hydroxy vitamin D. Primary hyperparathyroidism gives high calcium, high PTH and low phosphate. Secondary, from kidney disease or vitamin D deficiency, gives low or normal calcium with high PTH. Tertiary gives high calcium after years of secondary disease. In malignancy, PTH is suppressed and PTHrP is the usual culprit.
+
+For the specimen, never use EDTA or oxalate, avoid a long tourniquet, and collect ionised calcium anaerobically, because losing carbon dioxide raises pH and lowers ionised calcium. And remember magnesium: low magnesium blocks PTH and causes hypocalcaemia that will not correct until magnesium is replaced.
+
+That is Week 10. Next, test yourself with the Section A questions in your document.

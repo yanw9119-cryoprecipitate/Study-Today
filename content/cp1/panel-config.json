@@ -1,0 +1,86 @@
+{
+  "app_name": "StudyToday",
+  "version": "1.0.0",
+  "unit": "Chemical Pathology 1 (LMED28001)",
+  "prefix": "CP1",
+  "weeks": [
+    {
+      "n": 1,
+      "topic": "Principles",
+      "dates": "2027-03-08"
+    },
+    {
+      "n": 2,
+      "topic": "Techniques",
+      "dates": "2027-03-15"
+    },
+    {
+      "n": 3,
+      "topic": "Renal",
+      "dates": "2027-03-22"
+    },
+    {
+      "n": 4,
+      "topic": "Acid-Base",
+      "dates": "2027-03-29"
+    },
+    {
+      "n": 5,
+      "topic": "Liver",
+      "dates": "2027-04-05"
+    },
+    {
+      "n": 6,
+      "topic": "Cardiac",
+      "dates": "2027-04-12"
+    },
+    {
+      "n": 7,
+      "topic": "Diabetes",
+      "dates": "2027-04-26"
+    },
+    {
+      "n": 8,
+      "topic": "Lipids",
+      "dates": "2027-05-03"
+    },
+    {
+      "n": 9,
+      "topic": "Quality",
+      "dates": "2027-05-10"
+    },
+    {
+      "n": 10,
+      "topic": "Endocrinology",
+      "dates": "2027-05-17"
+    },
+    {
+      "n": 11,
+      "topic": "Tumour-Markers",
+      "dates": "2027-05-24"
+    },
+    {
+      "n": 12,
+      "topic": "Revision",
+      "dates": "2027-05-31"
+    }
+  ],
+  "assessments": [
+    {
+      "name": "A1 Case Report (20%)",
+      "due": "Mon 12 Apr 2027, 11:00 am AEST (projected from 2026)"
+    },
+    {
+      "name": "A2 Practical Report (30%)",
+      "due": "Wed 12 May 2027, 11:00 am AEST (projected from 2026)"
+    },
+    {
+      "name": "A3 Laboratory Workbook (pass/fail, min 50%)",
+      "due": "End of the residential school practical (2027 dates not yet released)"
+    },
+    {
+      "name": "Final Exam (50%)",
+      "due": "Exam period 7-15 Jun 2027, 180 min + 15 min perusal, closed book, no calculator"
+    }
+  ]
+}

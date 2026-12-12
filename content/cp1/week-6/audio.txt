@@ -1,0 +1,25 @@
+Not yet voiced: ElevenLabs had 755 credits left on 11 Dec 2026 and this needs ~4,424 (voice: Alice - Clear, Engaging Educator, model eleven_v4, 1 take).
+
+Week 6, Cardiac. Laboratory markers of cardiac function and cardiac damage. Here's your five-minute recap.
+
+Start with the disease behind it all: atherosclerosis. It's a chronic inflammatory disease. The endothelium is damaged, LDL gets into the vessel wall and is oxidised, and macrophages swallow it until they become bloated foam cells. Foam cells make the fatty streak, which grows into a fibroatheroma with a lipid core and a fibrous cap. When that cap ruptures, a thrombus forms, blood flow drops, and heart muscle dies. That's a type 1 myocardial infarction.
+
+Now the key definitions, from the Fourth Universal Definition of 2018. Myocardial injury means at least one cardiac troponin value above the ninety-ninth percentile upper reference limit. The injury is acute if troponin rises or falls on serial testing. And it's a myocardial infarction only when that acute injury comes with evidence of ischaemia: symptoms, new ST changes, new Q waves, or imaging evidence. Remember the phrase: troponin is heart-specific, but not disease-specific. Myocarditis, heart failure, sepsis, pulmonary embolism, hypothyroidism, chemotherapy and kidney disease can all raise it.
+
+The MI types. Type 1 is plaque rupture with thrombosis. Type 2 is a supply and demand imbalance without thrombosis. Type 3 is sudden cardiac death before blood can be taken. Types 4a, 4b and 4c are PCI, stent thrombosis and restenosis. Type 5 is bypass surgery.
+
+What makes an ideal marker? Eight things. High concentration in the myocardium. Absent from other tissues. High sensitivity and specificity. Rapid release. Stays in the blood for days. Level matches the size of the injury and the prognosis. Fast automated assays. And validated by clinical studies. This was a ten-mark question in the 2025 exam.
+
+The old markers. AST and LD came first, then creatine kinase. CK rises at six to eight hours, peaks by twenty-four, and is back to normal in three to four days. CK-MB is more cardiac, but it's also in skeletal muscle, so surgery, marathon running, renal failure and hypothyroidism give false positives. That's why we use the MB index: CK-MB divided by total CK, times one hundred. Above six percent suggests the heart. In the tutorial case, a post-operative man had a CK of seventeen fifty-five and a CK-MB of forty. That's an index of about two percent, so skeletal muscle, not an MI. Myoglobin rises first of all, within one to three hours, but it's in every muscle, so it's only useful for early rule-out. Take two samples within two hours and use a slope cut-off of twenty nanograms per mil per hour.
+
+Troponins. Troponin T binds tropomyosin, troponin I inhibits actin and myosin, and troponin C binds calcium. The cardiac forms of T and I are immunologically distinct, so the assays are heart-specific. Troponin appears at three to twelve hours, peaks at twelve to twenty-four, and stays up for seven to fourteen days for troponin I, and eight to twenty-one days for troponin T.
+
+High-sensitivity troponin has two rules. A coefficient of variation of ten percent or less at the ninety-ninth percentile. And a measurable result in at least half of healthy people. That means sex-specific cut-offs, results in nanograms per litre, and sampling at zero and three hours instead of zero and six to nine. In renal failure, choose troponin I with a sequential rise.
+
+Heart failure. BNP and NT-proBNP are released when the ventricle wall is stretched. They separate cardiac from non-cardiac breathlessness, which was a one-mark question in both 2024 and 2025. The ESC rule-out is an NT-proBNP under one hundred and twenty-five, or a BNP under thirty-five nanograms per litre. Above that, go to echocardiography. Know the non-cardiac causes too: age, stroke, subarachnoid haemorrhage, kidney and liver disease, COPD, sepsis, burns, anaemia, and thyrotoxicosis. The full work-up is a blood count, electrolytes, urea and creatinine, glucose, liver tests, natriuretic peptides, ECG, urinalysis, lipids and TSH.
+
+Risk and plaque instability. Four markers: myeloperoxidase, C-reactive protein, lipoprotein little a, and homocysteine. Raised troponin, hs-CRP and NT-proBNP together mean escalating risk.
+
+Finally, pulmonary embolism. D-dimer comes from cross-linked fibrin broken down by plasmin, and it's your rule-out test. Troponin and BNP in PE are for prognosis.
+
+That's Week 6. Next, test yourself with the question bank in your study document.
