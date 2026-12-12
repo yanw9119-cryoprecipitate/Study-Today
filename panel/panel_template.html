@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="StudyToday" />
 <script>
-(function(){try{var t=localStorage.getItem('theme')||'auto';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
+(function(){try{var t=(localStorage.getItem('theme')||'auto').replace(/"/g,'');if(['auto','light','dark'].indexOf(t)<0)t='auto';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
 </script>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--card-border:#d9e0e8;--text:#1c2733;--muted:#5d6b7a;--accent:#2f5d8a;--on-accent:#fff;--good:#2e7d4f;--bad:#b3392f}
@@ -33,11 +33,28 @@ main{flex:1;min-width:0;padding:14px;max-width:900px}
 .menu{display:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--card-border);background:var(--card);color:var(--text);font-size:1.2rem}
 .card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:14px;margin-bottom:12px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tab,.btn{background:var(--card);border:1px solid var(--card-border);color:var(--muted);border-radius:8px;padding:8px 12px;font-weight:700;font-size:.85rem;cursor:pointer}
+.tab,.btn{text-decoration:none;background:var(--card);border:1px solid var(--card-border);color:var(--muted);border-radius:8px;padding:8px 12px;font-weight:700;font-size:.85rem;cursor:pointer}
 .tab.active,.btn.pri{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
 .flash{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.15rem;cursor:pointer}
 .ph{color:var(--muted)}.good{color:var(--good)}.bad{color:var(--bad)}
-iframe{width:100%;height:80vh;border:1px solid var(--card-border);border-radius:12px;background:#fff}
+iframe{width:100%;height:80vh;border:1px solid var(--card-border);border-radius:12px;background:var(--card)}
+[data-theme=dark] .doc{--bg:#f4f6f9;--card:#fff;--card-border:#d9e0e8;--text:#1c2733;--muted:#5d6b7a;--accent:#2f5d8a;--on-accent:#fff;color:#1c2733;filter:invert(1) hue-rotate(180deg)}
+[data-theme=dark] .doc img,[data-theme=dark] .doc video,[data-theme=dark] .doc picture,[data-theme=dark] .doc canvas{filter:invert(1) hue-rotate(180deg)}
+.chip{display:inline-block;border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:700;border:1px solid var(--card-border);color:var(--muted);white-space:nowrap}
+.chip.request{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}.chip.question{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.chip.status,.chip.done{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,transparent)}.chip.announcement{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+.chip.soon{color:var(--on-accent);background:var(--bad);border-color:var(--bad)}.chip.near{color:var(--accent);border-color:var(--accent)}
+.badge{float:right;background:var(--bad);color:#fff;border-radius:999px;font-size:.7rem;padding:0 7px;font-weight:700}
+.row{display:flex;gap:8px;align-items:baseline;justify-content:space-between;padding:7px 0;border-top:1px solid var(--card-border)}.row:first-of-type{border-top:0}
+.msg h4{margin:4px 0}.msg .meta{font-size:.78rem;color:var(--muted)}.msg .body p{margin:6px 0}.msg.open{border-left:4px solid var(--bad)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+select,.ctl input[type=text],textarea{padding:7px;border-radius:8px;border:1px solid var(--card-border);background:var(--card);color:var(--text);font:inherit;font-size:.9rem}
+textarea{width:100%;min-height:90px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid2 label{font-size:.8rem;color:var(--muted)}.grid2 select,.grid2 input{width:100%}
+pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--card-border);border-radius:8px;padding:10px;font-size:.8rem}
+.prog td,.prog th{text-align:center;font-size:.85rem}.prog td:nth-child(2),.prog th:nth-child(2){text-align:left}
+.bar{height:8px;border-radius:99px;background:var(--bg);border:1px solid var(--card-border);overflow:hidden}.bar i{display:block;height:100%;background:var(--good)}
+.tablewrap{overflow-x:auto}
+#view a:not(.btn):not(.tab){color:var(--accent)}
 details{margin:6px 0}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--card-border);padding:6px}
 @media(max-width:760px){nav{position:fixed;z-index:5;left:-250px;transition:left .2s}nav.open{left:0;box-shadow:0 0 30px #0006}.menu{display:block}main{padding:10px}}
 </style>
@@ -57,17 +74,17 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ph=t=>`<div class="card ph">${t} has not been built yet. It appears here automatically when its chat pushes the files.</div>`;
-function navHtml(){let h=`<h1>StudyToday</h1><select id="us" style="width:100%;padding:6px;margin:6px 0;border-radius:8px" onchange="setUnit(this.value)">${ALL.units.map(u=>`<option value="${u.id}" ${u.id==D.id?'selected':''}>${esc(u.cfg.prefix||u.id)} · ${esc(u.cfg.unit||u.id)}</option>`).join('')}</select><div class="grp">Start</div><a href="#home">Home</a>`;
+function navHtml(){let h=`<h1>StudyToday</h1><select id="us" style="width:100%;margin:6px 0" onchange="setUnit(this.value)">${ALL.units.map(u=>`<option value="${u.id}" ${u.id==D.id?'selected':''}>${esc(u.cfg.prefix||u.id)} · ${esc(u.cfg.unit||u.id)}</option>`).join('')}</select><div class="grp">Start</div><a href="#home">Home</a>`;
  h+='<div class="grp">Weeks</div>'+D.weeks.map(w=>`<a href="#week-${w.n}">Week ${w.n} ${esc(w.topic)}${w.notes?'':' <span class="ph">· soon</span>'}</a>`).join('');
- h+='<div class="grp">Assessments</div><a href="#assess">Assessments</a><div class="grp">Exam</div><a href="#exam">Exam Week</a><div class="grp">Tools</div><a href="#glossary">Glossary</a><a href="#settings">Settings</a>';return h}
+ h+='<div class="grp">Assessments</div><a href="#assess">Assessments</a><div class="grp">Exam</div><a href="#exam">Exam Week</a><div class="grp">Tools</div><a href="#glossary">Glossary</a><a href="#planner">Planner</a>';const oc=openReqs().length;h+=`<a href="#comms">Coordination${oc?`<span class="badge">${oc}</span>`:''}</a><a href="#settings">Settings</a>`;return h}
 function glossaryAll(){const m=[];D.weeks.forEach(w=>w.glossary.forEach(r=>m.push({t:r[0],d:r[1],w:w.n})));return m.sort((a,b)=>a.t.localeCompare(b.t))}
-function home(){return `<div class="card"><h2>${esc(D.cfg.unit||'')}</h2><p>Weeks built: <b>${D.weeks.filter(w=>w.notes).length}</b> of ${D.weeks.length}. Exam practice: <b>${D.exam?'ready':'not yet'}</b>.</p></div>
+function home(){return thisWeek([D],true)+`<div class="card"><h2>${esc(D.cfg.unit||'')}</h2><p>Weeks built: <b>${D.weeks.filter(w=>w.notes).length}</b> of ${D.weeks.length}. Exam practice: <b>${D.exam?'ready':'not yet'}</b>.</p></div>
  <div class="card"><h3>Due dates</h3>${(D.cfg.assessments||[]).map(a=>`<p><b>${esc(a.name)}</b><br>${esc(a.due)}</p>`).join('')}</div>`}
 function week(n,tab){const w=D.weeks.find(x=>x.n==n);if(!w)return ph('This week');tab=tab||'notes';
  const T=['notes','questions','flashcards','drill','audio','glossary'];
  let h=`<h2>Week ${w.n} | ${esc(w.topic)}</h2><div class="tabs">${T.map(t=>`<a class="tab ${t==tab?'active':''}" href="#week-${n}-${t}">${t[0].toUpperCase()+t.slice(1)}</a>`).join('')}</div>`;
- if(tab=='notes')h+=w.notes?`<div class="card">${w.notes}</div>`:ph('The study document');
- else if(tab=='questions')h+=w.questions?`<div class="card">${w.questions}</div>`:ph('The question bank');
+ if(tab=='notes')h+=w.notes?`<div class="card"><div class="doc">${w.notes}</div></div>`:ph('The study document');
+ else if(tab=='questions')h+=w.questions?`<div class="card"><div class="doc">${w.questions}</div></div>`:ph('The question bank');
  else if(tab=='flashcards'||tab=='drill')h+=w.cards.length?`<div id="cards" data-w="${n}" data-mode="${tab}"></div>`:ph('The flashcards');
  else if(tab=='audio')h+=w.audio?`<div class="card"><button class="btn pri" onclick="speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById('au').textContent))">▶ Read aloud</button> <button class="btn" onclick="speechSynthesis.cancel()">■ Stop</button><pre id="au" style="white-space:pre-wrap;font:inherit">${esc(w.audio)}</pre></div>`:ph('The audio script');
  else h+=w.glossary.length?`<div class="card"><table>${w.glossary.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table></div>`:ph('The glossary');
@@ -89,15 +106,104 @@ function route(){const h=(location.hash||'#home').slice(1),v=$('#view');let m;
  if(q.length>1)v.innerHTML=search(q);
  else if(h=='home')v.innerHTML=home();
  else if(m=h.match(/^week-(\d+)(?:-(\w+))?$/))v.innerHTML=week(m[1],m[2]);
- else if(h=='assess')v.innerHTML=D.assess.length?D.assess.map(a=>`<div class="card"><h3>${esc(a.name)}</h3>${a.html||'<span class=ph>Not built yet.</span>'}</div>`).join(''):home();
+ else if(h=='assess')v.innerHTML=D.assess.length?D.assess.map(a=>`<div class="card"><h3>${esc(a.name)}</h3>${a.html?`<div class="doc">${a.html}</div>`:'<span class=ph>Not built yet.</span>'}</div>`).join(''):home();
  else if(h=='exam')v.innerHTML=D.exam?`<iframe id="ex"></iframe>`:ph('The Exam Week practice file');
  else if(h=='glossary'){const g=glossaryAll();v.innerHTML=g.length?`<div class="card"><table>${g.map(r=>`<tr><td><b>${esc(r.t)}</b></td><td>${esc(r.d)}</td><td class="ph">W${r.w}</td></tr>`).join('')}</table></div>`:ph('The cumulative glossary')}
- else if(h=='settings')v.innerHTML=`<div class="card"><h3>Theme</h3>${['auto','light','dark'].map(t=>`<button class="btn" onclick="setTheme('${t}')">${t}</button>`).join(' ')}</div>`;
+ else if(h=='planner')v.innerHTML=planner();
+ else if(h=='comms'){v.innerHTML=comms();drawComms()}
+ else if(h=='settings'){const cur=themePref();v.innerHTML=`<div class="card"><h3>Theme</h3>${['auto','light','dark'].map(t=>`<button class="btn ${t==cur?'pri':''}" onclick="setTheme('${t}')">${t[0].toUpperCase()+t.slice(1)}</button>`).join(' ')}<p class="ph" style="font-size:.8rem">Saved on this device and kept after reload.</p></div>`}
  else v.innerHTML=home();
- const el=$('#cards');if(el)cards(el);const ex=$('#ex');if(ex){ex.srcdoc=D.exam.replace('<body','<body class="embedded"')}
+ const el=$('#cards');if(el)cards(el);const ex=$('#ex');if(ex){ex.srcdoc=embedExam(D.exam)}
  $('#nav').classList.remove('open');window.scrollTo(0,0)}
-function setUnit(id){localStorage.setItem('unit',id);D=ALL.units.find(u=>u.id==id);$('#nav').innerHTML=navHtml();location.hash='#home';route()}
-function setTheme(t){ls.set('theme',t);let x=t=='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;document.documentElement.setAttribute('data-theme',x)}
+function setUnit(id,hash){try{localStorage.setItem('unit',id)}catch(e){}D=ALL.units.find(u=>u.id==id)||D;$('#nav').innerHTML=navHtml();hash=hash||'#home';if(location.hash==hash)route();else location.hash=hash}
+function goUnit(id,hash){if(id!=D.id)setUnit(id,hash);else if(location.hash==hash)route();else location.hash=hash}
+function themePref(){let t='auto';try{t=(localStorage.getItem('theme')||'auto').replace(/"/g,'')}catch(e){}return ['auto','light','dark'].includes(t)?t:'auto'}
+function applyTheme(){const t=themePref();document.documentElement.setAttribute('data-theme',t=='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t)}
+function setTheme(t){try{localStorage.setItem('theme',t)}catch(e){}applyTheme();if(location.hash=='#settings')route();else{const ex=$('#ex');if(ex)ex.srcdoc=embedExam(D.exam)}}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+/* ---------- Exam Week embed: route its panel links into this app, mark unpublished local files ---------- */
+function examRoute(r){r=String(r||'');let m;if(m=r.match(/^week\/(\d+)/))return '#week-'+m[1];return {glossary:'#glossary',assign:'#assess',home:'#home',search:'#home',cards:'#home',drill:'#home',audio:'#home'}[r]||'#home'}
+window.stGo=r=>{location.hash=examRoute(r)};
+function embedExam(html){const dark=document.documentElement.getAttribute('data-theme')=='dark';
+ const js=`<script>(function(){var P=window.parent;
+ function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2f5d8a;color:#fff;padding:10px 14px;border-radius:10px;z-index:99;max-width:90%;font:14px sans-serif';document.body.appendChild(d);setTimeout(function(){d.remove()},3500)}
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(/^(#|javascript:|mailto:)/i.test(h))return;
+  var m=decodeURIComponent(h).match(/Study Panel\\.html#?(.*)$/);if(m){e.preventDefault();P.stGo(m[1]);return}
+  if(!/^https?:/i.test(h)){e.preventDefault();toast('This file is not published on the site yet. The interactive papers above have the questions and model answers.')}},true);
+ addEventListener('load',function(){for(var k in window){try{if(/^[a-z0-9]+Go$/.test(k)&&typeof window[k]=='function'){(function(k,o){window[k]=function(r){if(r==='exam')return o(r);P.stGo(r)}})(k,window[k])}}catch(e){}}${dark?"document.body.classList.add('dark');":""}});
+ })();<\/script>`;
+ let out=html.replace('<body','<body class="embedded"');const i=out.lastIndexOf('</body>');return i>=0?out.slice(0,i)+js+out.slice(i):out+js}
+/* ---------- Planner: this week, countdowns, build checklist ---------- */
+const DAY=864e5,today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const fmtD=d=>d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const daysTo=d=>Math.round((d-today())/DAY);
+const inDays=n=>n==0?'today':n==1?'tomorrow':n>0?`in ${n} days`:n==-1?'yesterday':`${-n} days ago`;
+const pre=u=>esc(u.cfg.prefix||u.id.toUpperCase());
+function curWeek(u){const t=today(),ws=u.weeks.filter(w=>pd(w.dates));if(!ws.length)return{state:'nodates'};let cur=null;ws.forEach(w=>{if(pd(w.dates)<=t)cur=w});
+ if(!cur)return{state:'before',w:ws[0],n:daysTo(pd(ws[0].dates))};const nx=ws[ws.indexOf(cur)+1];
+ if(t-pd(cur.dates)>=7*DAY)return nx?{state:'break',w:nx,n:daysTo(pd(nx.dates))}:{state:'after',w:cur};return{state:'in',w:cur}}
+function deadlines(units){const r=[];units.forEach(u=>(u.cfg.assessments||[]).forEach(a=>{const d=pd(a.due_date);r.push({u,a,d,n:d?daysTo(d):null})}));return r}
+function dueChip(n){return n==null?'<span class="chip">no date yet</span>':`<span class="chip ${n<0?'':n<=7?'soon':n<=21?'near':''}">${inDays(n)}</span>`}
+function weekLine(u){const c=curWeek(u),lk=w=>`<a href="javascript:goUnit('${u.id}','#week-${w.n}')">Week ${w.n} ${esc(w.topic)}</a>`;
+ if(c.state=='nodates')return 'No week dates in panel-config.json yet.';
+ if(c.state=='before')return `Term starts ${fmtD(pd(c.w.dates))} (${inDays(c.n)}) with ${lk(c.w)}.`;
+ if(c.state=='break')return `Break week. ${lk(c.w)} starts ${fmtD(pd(c.w.dates))} (${inDays(c.n)}).`;
+ if(c.state=='after')return `Teaching weeks are over: revise and use Exam Week.`;
+ return `This week: ${lk(c.w)}${c.w.notes?'':' <span class="ph">(notes coming)</span>'}.`}
+function thisWeek(units,compact){const dl=deadlines(units).filter(x=>x.n!=null&&x.n>=0).sort((a,b)=>a.n-b.n).slice(0,compact?3:6);
+ return `<div class="card"><h3 style="margin-top:0">This week <span class="ph" style="font-weight:400;font-size:.85rem">· ${fmtD(today())}</span></h3>
+ ${units.map(u=>`<div class="row"><span>${units.length>1?`<b>${pre(u)}</b> · `:''}${weekLine(u)}</span></div>`).join('')}
+ <h4 style="margin:12px 0 4px">Next deadlines</h4>${dl.length?dl.map(x=>`<div class="row"><span>${units.length>1?`<b>${pre(x.u)}</b> · `:''}${esc(x.a.name)}<br><span class="ph" style="font-size:.8rem">${fmtD(x.d)}</span></span>${dueChip(x.n)}</div>`).join(''):'<p class="ph">No dated deadlines ahead.</p>'}
+ ${compact?'<p style="margin:10px 0 0"><a class="btn" href="#planner">Open Planner</a></p>':''}</div>`}
+const PARTS=[['notes','Notes',w=>!!w.notes],['questions','Questions',w=>!!w.questions],['flashcards','Cards',w=>w.cards.length],['audio','Audio',w=>!!w.audio],['glossary','Glossary',w=>w.glossary.length]];
+function studied(u){return ls.get('studied:'+u.id,[])}
+function toggleStudied(uid,n){const s=ls.get('studied:'+uid,[]),i=s.indexOf(n);i<0?s.push(n):s.splice(i,1);ls.set('studied:'+uid,s);route()}
+function planner(){const all=ALL.units,dl=deadlines(all).sort((a,b)=>(a.n==null)-(b.n==null)||(a.n<0)-(b.n<0)||a.n-b.n);
+ let h=`<h2>Planner</h2>`+thisWeek(all,false);
+ h+=`<div class="card"><h3 style="margin-top:0">Assessment countdowns</h3><div class="tablewrap"><table><tr><th>Unit</th><th>Assessment</th><th>Due</th><th></th></tr>${dl.map(x=>`<tr style="${x.n!=null&&x.n<0?'opacity:.55':''}"><td><b>${pre(x.u)}</b></td><td>${esc(x.a.name)}</td><td style="font-size:.85rem">${x.d?fmtD(x.d):esc(x.a.due||'')}</td><td>${dueChip(x.n)}</td></tr>`).join('')}</table></div>
+ <p class="ph" style="font-size:.78rem">Dates come from each unit's panel-config.json (an exact "due_date" if given, otherwise read from the "due" text).</p></div>`;
+ all.forEach(u=>{const st=studied(u);let have=0,tot=u.weeks.length*PARTS.length;u.weeks.forEach(w=>PARTS.forEach(p=>{if(p[2](w))have++}));const pc=tot?Math.round(have*100/tot):0;
+  h+=`<div class="card"><h3 style="margin-top:0">${pre(u)} · ${esc(u.cfg.unit||u.id)}</h3><p style="margin:0 0 4px;font-size:.85rem">Built: <b>${have}</b> of ${tot} week items (${pc}%) · Exam practice: <b>${u.exam?'ready':'not yet'}</b> · Studied: <b>${st.length}</b> of ${u.weeks.length} weeks</p><div class="bar"><i style="width:${pc}%"></i></div>
+  <div class="tablewrap"><table class="prog" style="margin-top:10px"><tr><th>Wk</th><th>Topic</th>${PARTS.map(p=>`<th>${p[1]}</th>`).join('')}<th>Studied</th></tr>
+  ${u.weeks.map(w=>`<tr><td>${w.n}</td><td><a href="javascript:goUnit('${u.id}','#week-${w.n}')">${esc(w.topic)}</a></td>${PARTS.map(p=>{const v=p[2](w);return `<td>${v?`<a class="good" style="text-decoration:none" href="javascript:goUnit('${u.id}','#week-${w.n}-${p[0]}')" title="Open">✓${typeof v=='number'?` <small>${v}</small>`:''}</a>`:'<span class="ph">–</span>'}</td>`}).join('')}<td><input type="checkbox" aria-label="Week ${w.n} studied" ${st.includes(w.n)?'checked':''} onchange="toggleStudied('${u.id}',${w.n})"></td></tr>`).join('')}</table></div></div>`});
+ return h}
+/* ---------- Coordination: messages between unit chats and the coordinator (comms/*.md, see COMMS.md) ---------- */
+const MSGS=ALL.comms||[],TYPES=['request','question','status','announcement','reply'];
+const closedIds=()=>{const c=new Set();MSGS.forEach(m=>String(m.closes||'').split(/[\s,]+/).filter(Boolean).forEach(x=>c.add(x.replace(/\.md$/,''))));return c};
+function isOpen(m){return (m.type=='request'||m.type=='question')&&!closedIds().has(m.id)}
+function openReqs(){return MSGS.filter(isOpen)}
+const CF={unit:'all',type:'all',open:false};
+function who(x){x=String(x||'?');const u=ALL.units.find(u=>u.id==x);return u?pre(u):esc(x[0].toUpperCase()+x.slice(1))}
+function msgBody(t){return esc(t).split(/\n\s*\n/).map(p=>{let o='',txt=[],li=[];const fl=()=>{if(txt.length)o+=`<p>${txt.join('<br>')}</p>`;if(li.length)o+='<ul>'+li.map(x=>`<li>${x}</li>`).join('')+'</ul>';txt=[];li=[]};
+ p.split('\n').forEach(l=>{if(/^\s*- /.test(l)){if(txt.length){o+=`<p>${txt.join('<br>')}</p>`;txt=[]}li.push(l.replace(/^\s*- /,''))}else{if(li.length)fl();txt.push(l)}});fl();return o}).join('').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
+function msgDate(m){const d=new Date(m.date);return isNaN(d)?esc(m.date||''):d.toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function msgCard(m){const op=isOpen(m),cl=closedIds().has(m.id);return `<div class="card msg ${op?'open':''}" id="m-${esc(m.id)}"><div class="meta"><span class="chip ${esc(m.type||'')}">${esc(m.type||'message')}</span> ${op?'<span class="chip request">open</span>':cl?'<span class="chip done">done</span>':''} <b>${who(m.from)}</b> → ${who(m.to)} · ${msgDate(m)}</div>
+ <h4>${esc(m.subject||m.id)}</h4><div class="body">${msgBody(m.body||'')}</div>
+ <div class="meta">${m.re?`Re: <a href="javascript:showMsg('${esc(m.re)}')">${esc(m.re)}</a> · `:''}${m.closes?`Closes: ${esc(m.closes)} · `:''}<span title="Message id (file name)">${esc(m.id)}</span> · <a href="javascript:compose({re:'${esc(m.id)}',to:'${esc(m.from)}',type:'reply'})">Reply</a>${op?` · <a href="javascript:compose({re:'${esc(m.id)}',closes:'${esc(m.id)}',to:'${esc(m.from)}',type:'reply'})">Close with reply</a>`:''}</div></div>`}
+function comms(){const op=openReqs(),ids=[...new Set(['coordinator','william',...ALL.units.map(u=>u.id),...MSGS.flatMap(m=>[m.from,m.to])].filter(x=>x&&x!='all'))];
+ return `<h2>Coordination</h2><div class="card"><p style="margin-top:0">Messages between the unit chats and the coordinator. Each message is one file in <code>comms/</code>; the protocol is in <code>COMMS.md</code> in the repo.</p>
+ <p style="margin-bottom:0"><b>${MSGS.length}</b> messages · <b>${op.length}</b> open request${op.length==1?'':'s'} · <button class="btn pri" onclick="compose({})">✎ New message</button></p></div><div id="composer"></div>
+ <div class="card"><h3 style="margin-top:0">Open requests</h3>${op.length?op.slice().reverse().map(m=>`<div class="row"><span><span class="chip ${m.type}">${m.type}</span> <b>${who(m.from)}</b> → ${who(m.to)}: <a href="javascript:showMsg('${esc(m.id)}')">${esc(m.subject||m.id)}</a></span><span class="ph" style="font-size:.78rem;white-space:nowrap">${m.date?inDays(daysTo(new Date(new Date(m.date).setHours(0,0,0,0)))).replace('today','new'):''}</span></div>`).join(''):'<p class="ph">Nothing open.</p>'}</div>
+ <div class="ctl"><select id="cfu" onchange="CF.unit=this.value;drawComms()"><option value="all">All units</option>${ids.map(x=>`<option value="${esc(x)}" ${CF.unit==x?'selected':''}>${who(x)}</option>`).join('')}</select>
+ <div class="tabs" style="margin:0">${['all',...TYPES].map(t=>`<button class="tab ${CF.type==t?'active':''}" onclick="CF.type='${t}';document.querySelectorAll('#cft .tab').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase()=='${t}'));drawComms()">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
+ <label style="font-size:.85rem"><input type="checkbox" ${CF.open?'checked':''} onchange="CF.open=this.checked;drawComms()"> Open only</label></div><div id="msgs"></div>`}
+function drawComms(){const el=$('#msgs');if(!el)return;document.querySelectorAll('.ctl .tab').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase()==CF.type));
+ const L=MSGS.filter(m=>(CF.unit=='all'||m.from==CF.unit||m.to==CF.unit||m.to=='all')&&(CF.type=='all'||m.type==CF.type)&&(!CF.open||isOpen(m))).slice().reverse();
+ el.innerHTML=L.length?L.map(msgCard).join(''):'<div class="card ph">No messages match these filters.</div>'}
+function showMsg(id){CF.unit='all';CF.type='all';CF.open=false;if(location.hash!='#comms'){location.hash='#comms';setTimeout(()=>showMsg(id),50);return}route();const e=document.getElementById('m-'+id);if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.style.outline='2px solid var(--accent)'}}
+function compose(o){if(location.hash!='#comms'){location.hash='#comms';setTimeout(()=>compose(o),50);return}const el=$('#composer');if(!el)return;
+ const ids=['coordinator','william',...ALL.units.map(u=>u.id)],sel=(id,opts,v)=>`<select id="${id}" oninput="composeOut()">${opts.map(x=>`<option value="${esc(x)}" ${x==v?'selected':''}>${x?esc(x):'(none)'}</option>`).join('')}</select>`;
+ el.innerHTML=`<div class="card"><h3 style="margin-top:0">New message</h3><div class="grid2"><div><label>From</label>${sel('cf-from',ids,o.from||'william')}</div><div><label>To</label>${sel('cf-to',[...ids,'all'],o.to||'coordinator')}</div>
+ <div><label>Type</label>${sel('cf-type',TYPES,o.type||'request')}</div><div><label>Closes</label>${sel('cf-closes',['',...openReqs().map(m=>m.id)],o.closes||'')}</div></div>
+ <p><label class="ph" style="font-size:.8rem">Subject</label><br><input type="text" id="cf-subj" style="width:100%" oninput="composeOut()"></p><p><label class="ph" style="font-size:.8rem">Message</label><textarea id="cf-body" oninput="composeOut()"></textarea></p><input type="hidden" id="cf-re" value="${esc(o.re||'')}">
+ <p class="ph" style="font-size:.8rem;margin:0">Save this as a new file in <code>comms/</code> with the name shown, then pull, commit and push (see COMMS.md). The app can't push for you.</p><pre class="out" id="cf-out"></pre>
+ <button class="btn pri" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#cf-out').textContent.replace(/^File: .*\n\n/,'')).then(()=>{this.textContent='Copied'})">Copy file contents</button> <button class="btn" onclick="$('#composer').innerHTML=''">Cancel</button></div>`;composeOut();el.scrollIntoView({behavior:'smooth'})}
+function composeOut(){const g=i=>($('#'+i)||{}).value||'',d=new Date(),p=n=>String(n).padStart(2,'0'),slug=(g('cf-subj')||'message').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'message';
+ const id=`${d.getUTCFullYear()}${p(d.getUTCMonth()+1)}${p(d.getUTCDate())}-${p(d.getUTCHours())}${p(d.getUTCMinutes())}-${g('cf-from')}-${slug}`,iso=`${d.getUTCFullYear()}-${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())}T${p(d.getUTCHours())}:${p(d.getUTCMinutes())}Z`;
+ $('#cf-out').textContent=`File: comms/${id}.md\n\n---\nfrom: ${g('cf-from')}\nto: ${g('cf-to')}\ntype: ${g('cf-type')}\ndate: ${iso}\nsubject: ${g('cf-subj')}\n${g('cf-re')?`re: ${g('cf-re')}\n`:''}${g('cf-closes')?`closes: ${g('cf-closes')}\n`:''}---\n${g('cf-body')}\n`}
+/* search results: clear the search box so the clicked result opens */
+$('#view').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&$('#q').value.trim()){$('#q').value='';if(a.getAttribute('href')==location.hash){e.preventDefault();route()}}});
 $('#nav').innerHTML=navHtml();$('#menu').onclick=()=>$('#nav').classList.toggle('open');$('#q').oninput=route;addEventListener('hashchange',route);route();
 </script>
 </body>
