@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>StudyToday</title>
+<meta name="theme-color" content="#ffffff" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="StudyToday" />
+<script>
+(function(){try{var t=localStorage.getItem('theme')||'auto';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
+</script>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--card-border:#d9e0e8;--text:#1c2733;--muted:#5d6b7a;--accent:#2f5d8a;--on-accent:#fff;--good:#2e7d4f;--bad:#b3392f}
+[data-theme=dark]{--bg:#111820;--card:#1b2530;--card-border:#2b3846;--text:#e7edf3;--muted:#93a1b0;--accent:#6fa6dc;--on-accent:#0c1722}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.layout{display:flex;min-height:100vh}
+nav{width:230px;flex:none;background:var(--card);border-right:1px solid var(--card-border);padding:12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+nav h1{font-size:1.1rem;margin:0 0 2px}nav small{color:var(--muted)}
+nav .grp{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 4px}
+nav a{display:block;padding:7px 9px;border-radius:8px;color:var(--text);text-decoration:none;font-size:.9rem}
+nav a.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);font-weight:700}
+nav a .ph{color:var(--muted);font-size:.75rem}
+main{flex:1;min-width:0;padding:14px;max-width:900px}
+.top{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.top input{flex:1;padding:10px;border-radius:10px;border:1px solid var(--card-border);background:var(--card);color:var(--text);font-size:1rem}
+.menu{display:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--card-border);background:var(--card);color:var(--text);font-size:1.2rem}
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:14px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab,.btn{background:var(--card);border:1px solid var(--card-border);color:var(--muted);border-radius:8px;padding:8px 12px;font-weight:700;font-size:.85rem;cursor:pointer}
+.tab.active,.btn.pri{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+.flash{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.15rem;cursor:pointer}
+.ph{color:var(--muted)}.good{color:var(--good)}.bad{color:var(--bad)}
+iframe{width:100%;height:80vh;border:1px solid var(--card-border);border-radius:12px;background:#fff}
+details{margin:6px 0}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--card-border);padding:6px}
+@media(max-width:760px){nav{position:fixed;z-index:5;left:-250px;transition:left .2s}nav.open{left:0;box-shadow:0 0 30px #0006}.menu{display:block}main{padding:10px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav id="nav"></nav>
+<main>
+ <div class="top"><button class="menu" id="menu">☰</button><input id="q" placeholder="Search notes, headings, flashcards, glossary" /></div>
+ <div id="view"></div>
+ <p class="ph" style="text-align:center;font-size:.75rem">StudyToday v1.0.0</p>
+</main>
+</div>
+<script>
+const ALL={"units": [{"cfg": {"app_name": "StudyToday", "version": "1.0.0", "unit": "Transfusion and Transplantation Medicine 2", "prefix": "IP1", "weeks": [{"n": 1, "topic": "Introduction"}, {"n": 2, "topic": "Management"}, {"n": 3, "topic": "Quality"}, {"n": 4, "topic": "Research"}, {"n": 5, "topic": "Donors"}, {"n": 6, "topic": "HDFN"}, {"n": 7, "topic": "Transplantation"}, {"n": 8, "topic": "Rejection"}, {"n": 9, "topic": "Transplant-Research"}, {"n": 10, "topic": "Alloantibodies"}, {"n": 11, "topic": "Autoantibodies"}, {"n": 12, "topic": "Revision"}], "assessments": [{"name": "A1 Literature Review (20%)", "due": "Week 7 Monday 5 pm"}, {"name": "A2 Group Case Study (30%)", "due": "Part A Week 11 Thursday; Part B Week 11 Friday 9 am; Part C Week 11 Friday"}, {"name": "Final Exam (50%)", "due": "Exam Week, 180 minutes, closed book"}]}, "weeks": [{"n": 1, "topic": "Introduction", "dates": "", "notes": null, "questions": null, "cards": [], "audio": null, "glossary": []}, {"n": 2, "topic": "Management", "dates": "", "notes": null, "questions": null, "cards": [], "audio": null, "glossary": []}, {"n": 3, "topic": "Quality", "dates": "", "notes": null, "questions": null, "cards": [], "audio": null, "glossary": []}, {"n": 4, "topic": "Research", "dates": "", "notes": null, "questions": null, "cards": [], "audio": null, "glossary": []}, {"n": 5, "topic": "Donors", "dates": "", "notes": null, "questions": null, "cards": [], "audio": null, "glossary": []}, {"n": 6, "topic": "HDFN", "dates": "", "notes": null, "questions": null, "cards": [], "audio": null, "glossary": []}, {"n": 7, "topic": "Transplantation", "dates": "", "notes": null, "questions": null, "cards": [], "audio": null, "glossary": []}, {"n": 8, "topic": "Rejection", "dates": "", "notes": null, "questions": null, "cards": [], "audio": null, "glossary": []}, {"n": 9, "topic": "Transplant-Research", "dates": "", "notes": null, "questions": null, "cards": [], "audio": null, "glossary": []}, {"n": 10, "topic": "Alloantibodies", "dates": "", "notes": null, "questions": null, "cards": [], "audio": null, "glossary": []}, {"n": 11, "topic": "Autoantibodies", "dates": "", "notes": null, "questions": null, "cards": [], "audio": null, "glossary": []}, {"n": 12, "topic": "Revision", "dates": "", "notes": null, "questions": null, "cards": [], "audio": null, "glossary": []}], "assess": [], "exam": null, "id": "tt2"}], "version": "1.0.0"};let D=ALL.units.find(u=>u.id==(()=>{try{return localStorage.getItem('unit')}catch(e){}})())||ALL.units[0];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ph=t=>`<div class="card ph">${t} has not been built yet. It appears here automatically when its chat pushes the files.</div>`;
+function navHtml(){let h=`<h1>StudyToday</h1><select id="us" style="width:100%;padding:6px;margin:6px 0;border-radius:8px" onchange="setUnit(this.value)">${ALL.units.map(u=>`<option value="${u.id}" ${u.id==D.id?'selected':''}>${esc(u.cfg.prefix||u.id)} · ${esc(u.cfg.unit||u.id)}</option>`).join('')}</select><div class="grp">Start</div><a href="#home">Home</a>`;
+ h+='<div class="grp">Weeks</div>'+D.weeks.map(w=>`<a href="#week-${w.n}">Week ${w.n} ${esc(w.topic)}${w.notes?'':' <span class="ph">· soon</span>'}</a>`).join('');
+ h+='<div class="grp">Assessments</div><a href="#assess">Assessments</a><div class="grp">Exam</div><a href="#exam">Exam Week</a><div class="grp">Tools</div><a href="#glossary">Glossary</a><a href="#settings">Settings</a>';return h}
+function glossaryAll(){const m=[];D.weeks.forEach(w=>w.glossary.forEach(r=>m.push({t:r[0],d:r[1],w:w.n})));return m.sort((a,b)=>a.t.localeCompare(b.t))}
+function home(){return `<div class="card"><h2>${esc(D.cfg.unit||'')}</h2><p>Weeks built: <b>${D.weeks.filter(w=>w.notes).length}</b> of ${D.weeks.length}. Exam practice: <b>${D.exam?'ready':'not yet'}</b>.</p></div>
+ <div class="card"><h3>Due dates</h3>${(D.cfg.assessments||[]).map(a=>`<p><b>${esc(a.name)}</b><br>${esc(a.due)}</p>`).join('')}</div>`}
+function week(n,tab){const w=D.weeks.find(x=>x.n==n);if(!w)return ph('This week');tab=tab||'notes';
+ const T=['notes','questions','flashcards','drill','audio','glossary'];
+ let h=`<h2>Week ${w.n} | ${esc(w.topic)}</h2><div class="tabs">${T.map(t=>`<a class="tab ${t==tab?'active':''}" href="#week-${n}-${t}">${t[0].toUpperCase()+t.slice(1)}</a>`).join('')}</div>`;
+ if(tab=='notes')h+=w.notes?`<div class="card">${w.notes}</div>`:ph('The study document');
+ else if(tab=='questions')h+=w.questions?`<div class="card">${w.questions}</div>`:ph('The question bank');
+ else if(tab=='flashcards'||tab=='drill')h+=w.cards.length?`<div id="cards" data-w="${n}" data-mode="${tab}"></div>`:ph('The flashcards');
+ else if(tab=='audio')h+=w.audio?`<div class="card"><button class="btn pri" onclick="speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById('au').textContent))">▶ Read aloud</button> <button class="btn" onclick="speechSynthesis.cancel()">■ Stop</button><pre id="au" style="white-space:pre-wrap;font:inherit">${esc(w.audio)}</pre></div>`:ph('The audio script');
+ else h+=w.glossary.length?`<div class="card"><table>${w.glossary.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table></div>`:ph('The glossary');
+ return h}
+function cards(el){const w=D.weeks.find(x=>x.n==el.dataset.w),drill=el.dataset.mode=='drill';let deck=w.cards.slice();
+ if(drill){deck=deck.sort(()=>Math.random()-.5).slice(0,20)}let i=0,show=false,score=0;
+ const draw=()=>{if(i>=deck.length){el.innerHTML=`<div class="card"><h3>Done</h3><p>${drill?`Score ${score} / ${deck.length}`:'Deck finished'}</p></div>`;return}
+  const c=deck[i];el.innerHTML=`<p class="ph">Card ${i+1} / ${deck.length}</p><div class="card flash" id="fc">${show?esc(c[1]):esc(c[0])}</div>
+  <div class="tabs">${show?`<button class="btn pri" id="ok">Got it</button><button class="btn" id="no">Missed</button>`:`<button class="btn pri" id="fl">Flip</button>`}</div>`;
+  if(show){$('#ok').onclick=()=>{score++;i++;show=false;draw()};$('#no').onclick=()=>{i++;show=false;draw()}}else $('#fl').onclick=()=>{show=true;draw()};
+  $('#fc').onclick=()=>{show=!show;draw()}};draw()}
+function search(q){q=q.toLowerCase();let r=[];D.weeks.forEach(w=>{[['notes',w.notes],['questions',w.questions]].forEach(([k,v])=>{if(v){const t=v.replace(/<[^>]+>/g,' ');const i=t.toLowerCase().indexOf(q);if(i>=0)r.push(`<p><a href="#week-${w.n}-${k}">Week ${w.n} ${k}</a>: …${esc(t.slice(Math.max(0,i-40),i+90))}…</p>`)}});
+ w.cards.forEach(c=>{if((c[0]+c[1]).toLowerCase().includes(q))r.push(`<p><a href="#week-${w.n}-flashcards">Week ${w.n} card</a>: ${esc(c[0])}</p>`)});
+ w.glossary.forEach(c=>{if((c[0]+c[1]).toLowerCase().includes(q))r.push(`<p><a href="#glossary">Glossary</a>: <b>${esc(c[0])}</b></p>`)})});
+ return `<div class="card"><h3>Search: ${esc(q)}</h3>${r.slice(0,50).join('')||'<p class="ph">No matches.</p>'}</div>`}
+function route(){const h=(location.hash||'#home').slice(1),v=$('#view');let m;
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+h.split('-').slice(0,2).join('-')||a.getAttribute('href')=='#'+h));
+ const q=$('#q').value.trim();
+ if(q.length>1)v.innerHTML=search(q);
+ else if(h=='home')v.innerHTML=home();
+ else if(m=h.match(/^week-(\d+)(?:-(\w+))?$/))v.innerHTML=week(m[1],m[2]);
+ else if(h=='assess')v.innerHTML=D.assess.length?D.assess.map(a=>`<div class="card"><h3>${esc(a.name)}</h3>${a.html||'<span class=ph>Not built yet.</span>'}</div>`).join(''):home();
+ else if(h=='exam')v.innerHTML=D.exam?`<iframe id="ex"></iframe>`:ph('The Exam Week practice file');
+ else if(h=='glossary'){const g=glossaryAll();v.innerHTML=g.length?`<div class="card"><table>${g.map(r=>`<tr><td><b>${esc(r.t)}</b></td><td>${esc(r.d)}</td><td class="ph">W${r.w}</td></tr>`).join('')}</table></div>`:ph('The cumulative glossary')}
+ else if(h=='settings')v.innerHTML=`<div class="card"><h3>Theme</h3>${['auto','light','dark'].map(t=>`<button class="btn" onclick="setTheme('${t}')">${t}</button>`).join(' ')}</div>`;
+ else v.innerHTML=home();
+ const el=$('#cards');if(el)cards(el);const ex=$('#ex');if(ex){ex.srcdoc=D.exam.replace('<body','<body class="embedded"')}
+ $('#nav').classList.remove('open');window.scrollTo(0,0)}
+function setUnit(id){localStorage.setItem('unit',id);D=ALL.units.find(u=>u.id==id);$('#nav').innerHTML=navHtml();location.hash='#home';route()}
+function setTheme(t){ls.set('theme',t);let x=t=='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;document.documentElement.setAttribute('data-theme',x)}
+$('#nav').innerHTML=navHtml();$('#menu').onclick=()=>$('#nav').classList.toggle('open');$('#q').oninput=route;addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
