@@ -1,0 +1,76 @@
+{
+  "app_name": "StudyToday",
+  "version": "1.0.0",
+  "unit": "Anatomical Pathology 1 (LMED29002)",
+  "prefix": "AP1",
+  "weeks": [
+    {
+      "n": 1,
+      "topic": "Prep",
+      "dates": "2027-03-08"
+    },
+    {
+      "n": 2,
+      "topic": "Staining",
+      "dates": "2027-03-15"
+    },
+    {
+      "n": 3,
+      "topic": "Histochemistry",
+      "dates": "2027-03-22"
+    },
+    {
+      "n": 4,
+      "topic": "Immunohistochemistry",
+      "dates": "2027-03-29"
+    },
+    {
+      "n": 5,
+      "topic": "Tissues",
+      "dates": "2027-04-05"
+    },
+    {
+      "n": 6,
+      "topic": "Neuromuscular",
+      "dates": "2027-04-12"
+    },
+    {
+      "n": 7,
+      "topic": "Organs",
+      "dates": "2027-04-26"
+    },
+    {
+      "n": 8,
+      "topic": "Reproductive",
+      "dates": "2027-05-03"
+    },
+    {
+      "n": 9,
+      "topic": "Endocrine",
+      "dates": "2027-05-10"
+    },
+    {
+      "n": 10,
+      "topic": "Cytology",
+      "dates": "2027-05-17"
+    }
+  ],
+  "assessments": [
+    {
+      "name": "A1 Poster (25%)",
+      "due": "Fri 9 Apr 2027, 4:00 pm AEST (projected from 2026)"
+    },
+    {
+      "name": "A2 Viva (25%, min 50%)",
+      "due": "Week 6, Thu 15 Apr 2027, 5:00 pm AEST (projected from 2026)"
+    },
+    {
+      "name": "A3 Lab practical (pass/fail)",
+      "due": "Residential school (2027 dates not yet released)"
+    },
+    {
+      "name": "Final Exam (50%, min 50%)",
+      "due": "Exam period 7-15 Jun 2027, 180 min + 15 min perusal, closed book, no calculators. 120 marks: Section A 20 x 1 mark, Section B any 8 of 9 x 10 marks, Section C 1 of 2 x 20 marks."
+    }
+  ]
+}
