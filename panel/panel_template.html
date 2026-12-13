@@ -90,7 +90,7 @@ nav a.wchip{padding:0;display:flex}.wchip.soon{color:var(--muted);font-weight:50
 .sx{background:var(--card);border:1px solid var(--card-border);border-radius:12px;overflow:hidden;margin-bottom:6px}
 .sx-row{display:flex;gap:10px;align-items:center;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--card-border);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;text-decoration:none}
 .sx-row:first-child{border-top:0}.sx-row .ic{width:26px;text-align:center;font-size:1.1rem;flex:none}.sx-row .rt{flex:1;min-width:0}.sx-row b{display:block;font-size:.95rem}.sx-row small{display:block;color:var(--muted);font-size:.78rem}
-.sx-row.danger b{color:var(--bad)}.sx-row{flex-wrap:wrap}.sx-row .rt{min-width:140px}.sx-row .seg{display:flex;gap:4px;flex-wrap:wrap;margin-left:36px}.sx-row .seg .btn{padding:6px 10px}
+.sx-row.danger b{color:var(--bad)}.sx-row li b,.sx-row summary,.sx-row p b{display:inline;font-size:inherit}.sx-row code{word-break:break-all}.sx-row{flex-wrap:wrap}.sx-row .rt{min-width:140px}.sx-row .seg{display:flex;gap:4px;flex-wrap:wrap;margin-left:36px}.sx-row .seg .btn{padding:6px 10px}
 .tp{border-collapse:collapse;min-width:1100px}.tp th,.tp td{border:1px solid var(--card-border);padding:5px;vertical-align:top;font-size:.76rem;text-align:left}
 .tp th{background:color-mix(in srgb,var(--accent) 10%,var(--card));font-size:.72rem;white-space:pre-line;text-align:center}.tp td.u{font-weight:700;min-width:110px}.tp td.brk,.tp th.brk{background:color-mix(in srgb,#d9a400 14%,var(--card));min-width:34px;text-align:center}
 .tp td.ex,.tp th.ex{background:color-mix(in srgb,var(--bad) 8%,var(--card));min-width:120px}.tp td.now,.tp th.now{outline:2px solid var(--accent);outline-offset:-2px}
@@ -143,7 +143,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 const ph=t=>`<div class="card ph">${t} has not been built yet. It appears here automatically when its chat pushes the files.</div>`;
 function navHtml(){const chip=w=>{const x=wState(D,w);return `<a class="wchip ${x.cur?'cur':''} ${x.empty?'soon':x.have?'on':''}" href="#week-${w.n}" title="Week ${w.n} ${esc(w.topic)}${x.empty?' (not built yet)':''}">${w.n}${x.st?'<i>✓</i>':''}</a>`};
  let h=`<h1>StudyToday</h1><button class="ver verb" onclick="onVerTap()">v${APP_VERSION}</button><div class="grp">Unit</div><div class="nunits">${ALL.units.map(u=>`<button class="nut ${u.id==D.id?'on':''}" onclick="setUnit('${u.id}')" title="${esc(u.cfg.unit||u.id)}" aria-pressed="${u.id==D.id}"><b>${pre(u)}</b><small>${esc(uName(u))}</small></button>`).join('')}</div>
- <div class="grp">Study</div><a href="#home">Home</a><a href="#weeks">All weeks</a><a href="#assess">Assessments</a><a href="#exam">Exam Week</a>
+ <div class="grp">Study</div><a href="#home">Home</a><a href="#weeks">Weeks</a><a href="#assess">Assessments</a><a href="#exam">Exam Week</a>
  <div class="grp">Weeks <span class="ph" style="text-transform:none;letter-spacing:0">· ✓ studied</span></div><div class="wchips">${D.weeks.map(chip).join('')}</div>
  <div class="grp">Tools</div><a href="#tools">All tools</a><a href="#planner">Planner</a><a href="#calendar">Calendar</a><a href="#glossary">Glossary</a>`;const oc=openReqs().length;h+=`<a href="#comms">Coordination${oc?`<span class="badge">${oc}</span>`:''}</a><div class="grp">App</div><a href="#settings">Settings</a>`;return h}
 /* unit name without the code in brackets, and the code on its own */
@@ -159,7 +159,7 @@ function home(){const c=curWeek(D),wk=c.w?c.w.n:nowWeek(D),as=D.cfg.assessments|
   <p style="margin:0 0 8px">${weekLine(D)}</p><div class="tabs" style="margin:0">${QL.map(([k,l])=>`<a class="tab" href="#week-${wk}-${k}">${l}</a>`).join('')}<a class="tab" href="#exam">📝 Exam Week</a></div></div>
  ${todayBlocks()}
  <div class="card"><h3 style="margin-top:0">${pre(D)} due dates</h3>${as.map((a,i)=>{const d=pd(a.due_date),n=d?daysTo(d):null;return `<div class="row"><span><b>${esc(a.name)}</b><br><span class="ph" style="font-size:.8rem">${esc(a.due||'')}</span></span><span style="display:flex;gap:6px;align-items:center;flex:none">${dueChip(n)}${a.due_date?`<button class="btn mini" onclick="dueToCal('${D.id}',${i})" aria-label="Add ${esc(a.name)} to my phone calendar">📅</button>`:''}</span></div>`}).join('')||'<p class="ph">No assessments listed yet.</p>'}
- ${as.some(a=>a.due_date)?`<p style="margin:10px 0 0"><button class="btn" onclick="allDueToCal([D])">📅 Add all ${pre(D)} due dates</button> <a class="btn" href="#planner-term">Term planner</a></p>`:''}</div>`}
+ ${as.some(a=>a.due_date)?`<p style="margin:10px 0 0"><button class="btn" onclick="allDueToCal([D])">📅 All due</button> <a class="btn" href="#planner-term">Term planner</a></p>`:''}</div>`}
 function glossaryAll(){const m=[];D.weeks.forEach(w=>w.glossary.forEach(r=>m.push({t:r[0],d:r[1],w:w.n})));return m.sort((a,b)=>a.t.localeCompare(b.t))}
 function week(n,tab){const w=D.weeks.find(x=>x.n==n);if(!w)return ph('This week');tab=tab||'notes';
  const T=['notes','questions','flashcards','drill','audio','glossary'];
@@ -167,7 +167,7 @@ function week(n,tab){const w=D.weeks.find(x=>x.n==n);if(!w)return ph('This week'
  if(tab=='notes')h+=w.notes?`<div class="card"><div class="doc">${w.notes}</div></div>`:ph('The study document');
  else if(tab=='questions')h+=w.questions?`<div class="card"><div class="doc">${w.questions}</div></div>`:ph('The question bank');
  else if(tab=='flashcards'||tab=='drill')h+=w.cards.length?`<div id="cards" data-w="${n}" data-mode="${tab}"></div>`:ph('The flashcards');
- else if(tab=='audio')h+=w.audio?`<div class="card"><button class="btn pri" onclick="speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById('au').textContent))">▶ Read aloud</button> <button class="btn" onclick="speechSynthesis.cancel()">■ Stop</button><pre id="au" style="white-space:pre-wrap;font:inherit">${esc(w.audio)}</pre></div>`:ph('The audio script');
+ else if(tab=='audio')h+=w.audio?`<div class="card"><button class="btn pri" onclick="speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById('au').textContent))">▶ Play</button> <button class="btn" onclick="speechSynthesis.cancel()">■ Stop</button><pre id="au" style="white-space:pre-wrap;font:inherit">${esc(w.audio)}</pre></div>`:ph('The audio script');
  else h+=w.glossary.length?`<div class="card"><table>${w.glossary.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table></div>`:ph('The glossary');
  return h}
 function cards(el){const all=el.dataset.w=='all',w=all?{cards:D.weeks.flatMap(x=>x.cards)}:D.weeks.find(x=>x.n==el.dataset.w),drill=el.dataset.mode=='drill';let deck=w.cards.slice();
@@ -244,7 +244,7 @@ function thisWeek(units,compact){const dl=deadlines(units).filter(x=>x.n!=null&&
  return `<div class="card"><h3 style="margin-top:0">This week <span class="ph" style="font-weight:400;font-size:.85rem">· ${fmtD(today())}</span></h3>
  ${units.map(u=>`<div class="row"><span>${units.length>1?`<b>${pre(u)}</b> · `:''}${weekLine(u)}</span></div>`).join('')}
  <h4 style="margin:12px 0 4px">Next deadlines</h4>${dl.length?dl.map(x=>`<div class="row"><span>${units.length>1?`<b>${pre(x.u)}</b> · `:''}${esc(x.a.name)}<br><span class="ph" style="font-size:.8rem">${fmtD(x.d)}</span></span>${dueChip(x.n)}</div>`).join(''):'<p class="ph">No dated deadlines ahead.</p>'}
- ${compact?'<p style="margin:10px 0 0"><a class="btn" href="#planner">Open Planner</a></p>':''}</div>`}
+ ${compact?'<p style="margin:10px 0 0"><a class="btn" href="#planner">Planner</a></p>':''}</div>`}
 const PARTS=[['notes','Notes',w=>!!w.notes],['questions','Questions',w=>!!w.questions],['flashcards','Cards',w=>w.cards.length],['audio','Audio',w=>!!w.audio],['glossary','Glossary',w=>w.glossary.length]];
 function studied(u){return ls.get('studied:'+u.id,[])}
 function toggleStudied(uid,n){const s=ls.get('studied:'+uid,[]),i=s.indexOf(n);i<0?s.push(n):s.splice(i,1);ls.set('studied:'+uid,s);route()}
@@ -269,10 +269,10 @@ function msgBody(t){return esc(t).split(/\n\s*\n/).map(p=>{let o='',txt=[],li=[]
 function msgDate(m){const d=new Date(m.date);return isNaN(d)?esc(m.date||''):d.toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
 function msgCard(m){const op=isOpen(m),cl=closedIds().has(m.id);return `<div class="card msg ${op?'open':''}" id="m-${esc(m.id)}"><div class="meta"><span class="chip ${esc(m.type||'')}">${esc(m.type||'message')}</span> ${op?'<span class="chip request">open</span>':cl?'<span class="chip done">done</span>':''} <b>${who(m.from)}</b> → ${who(m.to)} · ${msgDate(m)}</div>
  <h4>${esc(m.subject||m.id)}</h4><div class="body">${msgBody(m.body||'')}</div>
- <div class="meta">${m.re?`Re: <a href="javascript:showMsg('${esc(m.re)}')">${esc(m.re)}</a> · `:''}${m.closes?`Closes: ${esc(m.closes)} · `:''}<span title="Message id (file name)">${esc(m.id)}</span> · <a href="javascript:compose({re:'${esc(m.id)}',to:'${esc(m.from)}',type:'reply'})">Reply</a>${op?` · <a href="javascript:compose({re:'${esc(m.id)}',closes:'${esc(m.id)}',to:'${esc(m.from)}',type:'reply'})">Close with reply</a>`:''}</div></div>`}
+ <div class="meta">${m.re?`Re: <a href="javascript:showMsg('${esc(m.re)}')">${esc(m.re)}</a> · `:''}${m.closes?`Closes: ${esc(m.closes)} · `:''}<span title="Message id (file name)">${esc(m.id)}</span> · <a href="javascript:compose({re:'${esc(m.id)}',to:'${esc(m.from)}',type:'reply'})">Reply</a>${op?` · <a href="javascript:compose({re:'${esc(m.id)}',closes:'${esc(m.id)}',to:'${esc(m.from)}',type:'reply'})">Close</a>`:''}</div></div>`}
 function comms(){const op=openReqs(),ids=[...new Set(['coordinator','william',...ALL.units.map(u=>u.id),...MSGS.flatMap(m=>[m.from,m.to])].filter(x=>x&&x!='all'))];
  return `<h2>Coordination</h2><div class="card"><p style="margin-top:0">Messages between the unit chats and the coordinator. Each message is one file in <code>comms/</code>; the protocol is in <code>COMMS.md</code> in the repo.</p>
- <p style="margin-bottom:0"><b>${MSGS.length}</b> messages · <b>${op.length}</b> open request${op.length==1?'':'s'} · <button class="btn pri" onclick="compose({})">✎ New message</button></p></div><div id="composer"></div>
+ <p style="margin-bottom:0"><b>${MSGS.length}</b> messages · <b>${op.length}</b> open request${op.length==1?'':'s'} · <button class="btn pri" onclick="compose({})">✎ New</button></p></div><div id="composer"></div>
  <div class="card"><h3 style="margin-top:0">Open requests</h3>${op.length?op.slice().reverse().map(m=>`<div class="row"><span><span class="chip ${m.type}">${m.type}</span> <b>${who(m.from)}</b> → ${who(m.to)}: <a href="javascript:showMsg('${esc(m.id)}')">${esc(m.subject||m.id)}</a></span><span class="ph" style="font-size:.78rem;white-space:nowrap">${m.date?inDays(daysTo(new Date(new Date(m.date).setHours(0,0,0,0)))).replace('today','new'):''}</span></div>`).join(''):'<p class="ph">Nothing open.</p>'}</div>
  <div class="ctl"><select id="cfu" onchange="CF.unit=this.value;drawComms()"><option value="all">All units</option>${ids.map(x=>`<option value="${esc(x)}" ${CF.unit==x?'selected':''}>${who(x)}</option>`).join('')}</select>
  <div class="tabs" style="margin:0">${['all',...TYPES].map(t=>`<button class="tab ${CF.type==t?'active':''}" onclick="CF.type='${t}';document.querySelectorAll('#cft .tab').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase()=='${t}'));drawComms()">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
@@ -287,7 +287,7 @@ function compose(o){if(location.hash!='#comms'){location.hash='#comms';setTimeou
  <div><label>Type</label>${sel('cf-type',TYPES,o.type||'request')}</div><div><label>Closes</label>${sel('cf-closes',['',...openReqs().map(m=>m.id)],o.closes||'')}</div></div>
  <p><label class="ph" style="font-size:.8rem">Subject</label><br><input type="text" id="cf-subj" style="width:100%" oninput="composeOut()"></p><p><label class="ph" style="font-size:.8rem">Message</label><textarea id="cf-body" oninput="composeOut()"></textarea></p><input type="hidden" id="cf-re" value="${esc(o.re||'')}">
  <p class="ph" style="font-size:.8rem;margin:0">Save this as a new file in <code>comms/</code> with the name shown, then pull, commit and push (see COMMS.md). The app can't push for you.</p><pre class="out" id="cf-out"></pre>
- <button class="btn pri" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#cf-out').textContent.replace(/^File: .*\n\n/,'')).then(()=>{this.textContent='Copied'})">Copy file contents</button> <button class="btn" onclick="$('#composer').innerHTML=''">Cancel</button></div>`;composeOut();el.scrollIntoView({behavior:'smooth'})}
+ <button class="btn pri" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#cf-out').textContent.replace(/^File: .*\n\n/,'')).then(()=>{this.textContent='Copied'})">Copy</button> <button class="btn" onclick="$('#composer').innerHTML=''">Cancel</button></div>`;composeOut();el.scrollIntoView({behavior:'smooth'})}
 function composeOut(){const g=i=>($('#'+i)||{}).value||'',d=new Date(),p=n=>String(n).padStart(2,'0'),slug=(g('cf-subj')||'message').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'message';
  const id=`${d.getUTCFullYear()}${p(d.getUTCMonth()+1)}${p(d.getUTCDate())}-${p(d.getUTCHours())}${p(d.getUTCMinutes())}-${g('cf-from')}-${slug}`,iso=`${d.getUTCFullYear()}-${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())}T${p(d.getUTCHours())}:${p(d.getUTCMinutes())}Z`;
  $('#cf-out').textContent=`File: comms/${id}.md\n\n---\nfrom: ${g('cf-from')}\nto: ${g('cf-to')}\ntype: ${g('cf-type')}\ndate: ${iso}\nsubject: ${g('cf-subj')}\n${g('cf-re')?`re: ${g('cf-re')}\n`:''}${g('cf-closes')?`closes: ${g('cf-closes')}\n`:''}---\n${g('cf-body')}\n`}
@@ -296,8 +296,8 @@ const APP_VERSION='__VERSION__',APP_BUILD='__BUILD__',SITE_URL='https://yanw9119
 const UPD={state:'',label:'',live:null,liveBuild:null,at:0};const bootAt=Date.now();let hiddenAt=0;
 function cmpVer(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!=(y[i]||0))return (x[i]||0)-(y[i]||0)}return 0}
 const onSite=()=>/^https?:$/.test(location.protocol)&&location.hostname.endsWith('github.io');
-function setBadges(){const lbl=UPD.label||'tap to check';document.querySelectorAll('.verb').forEach(b=>{b.className='ver verb '+UPD.state;b.textContent=`v${APP_VERSION} · ${lbl}`;b.title=`StudyToday v${APP_VERSION}, build ${APP_BUILD}`});
- const u=$('#upd');if(u){u.hidden=UPD.state!='update';u.textContent=`↻ Update ready (v${UPD.live||''}) · tap to load`}const sv=$('#sx-ver');if(sv)sv.textContent=verLine()}
+function setBadges(){const lbl=UPD.label||'check';document.querySelectorAll('.verb').forEach(b=>{b.className='ver verb '+UPD.state;b.textContent=`v${APP_VERSION} · ${lbl}`;b.title=`StudyToday v${APP_VERSION}, build ${APP_BUILD}`});
+ const u=$('#upd');if(u){u.hidden=UPD.state!='update';u.textContent=`↻ Update ready`}const sv=$('#sx-ver');if(sv)sv.textContent=verLine()}
 function verLine(){return `v${APP_VERSION} (build ${APP_BUILD}) · ${UPD.label||'not checked yet'}`+(UPD.at?` · checked ${new Date(UPD.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`:'')}
 async function checkVersion(auto){
  if(location.protocol=='file:'){UPD.state='';UPD.label='file copy';setBadges();return}
@@ -307,10 +307,10 @@ async function checkVersion(auto){
   const m=/name="st-build" content="([\d.]+) ([0-9a-f]+)"/.exec(await r.text());if(!m)throw new Error('no build id');
   UPD.live=m[1];UPD.liveBuild=m[2];UPD.at=Date.now();
   if(m[2]==APP_BUILD){UPD.state='ok';UPD.label='✓ latest'}
-  else if(cmpVer(m[1],APP_VERSION)>=0){UPD.state='update';UPD.label=`↻ v${m[1]} ready`;
+  else if(cmpVer(m[1],APP_VERSION)>=0){UPD.state='update';UPD.label='↻ update';
    const fresh=Date.now()-bootAt<15000||(hiddenAt&&Date.now()-hiddenAt<20000),busy=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
    if(auto&&fresh&&!busy&&same){toast(`Updating to v${m[1]}…`);setTimeout(loadUpdate,900)}}
-  else{UPD.state='';UPD.label='newer than the site'}
+  else{UPD.state='';UPD.label='ahead'}
  }catch(e){UPD.state='';UPD.label=navigator.onLine===false?'offline':'can’t check'}
  setBadges()}
 function loadUpdate(){if(onSite())location.replace(location.pathname+'?v='+(UPD.liveBuild||Date.now().toString(36))+location.hash);else location.href=SITE_URL+'?v='+Date.now().toString(36)+location.hash}
@@ -339,6 +339,7 @@ function dayInfo(s){const r={s,hol:HOLS[s],kind:'',items:[]};
   if(s==t.end)r.items.push({k:'key',t:`${t.name}: last teaching day`});if(t.exams&&s==t.exams[0])r.items.push({k:'key',t:`${t.name}: exam period (${fmtR(t.exams)})`});
   (t.dates||[]).forEach(d=>{if(d[0]==s)r.items.push({k:'key',t:d[1].includes('Term')?d[1]:`${d[1]} (${t.name})`})})});
  if(r.hol)r.items.push({k:'hol',t:r.hol+' (public holiday)'});
+ gDay(s).forEach(e=>r.items.push({k:'g',e}));
  ALL.units.forEach(u=>(u.cfg.assessments||[]).forEach((a,i)=>{if(a.due_date==s)r.items.push({k:'due',t:`${pre(u)} · ${esc(a.name)}`,u,i,a})}));
  if(r.kind=='teach'){const dw=(pd(s).getDay()+6)%7;blocks().forEach(b=>{if(b.day==dw)r.items.push({k:'block',b})})}
  return r}
@@ -369,9 +370,14 @@ const blocks=()=>ls.get('blocks',[]).slice().sort((a,b)=>a.day-b.day||a.start.lo
 const unitOf=id=>ALL.units.find(u=>u.id==id);
 const endT=b=>{const[h,m]=b.start.split(':').map(Number),t=h*60+m+(+b.mins);return `${p2(Math.floor(t/60)%24)}:${p2(t%60)}`};
 function blockLabel(b,s){const u=unitOf(b.unit);let w=u&&s?unitWeekOn(u,s):null;return `${b.start}–${endT(b)} · ${u?`<b>${pre(u)}</b>`:'Any unit'}${w?` · <a href="javascript:goUnit('${u.id}','#week-${w.n}')">Week ${w.n} ${esc(w.topic)}</a>`:''}${b.note?` · ${esc(b.note)}`:''}`}
-function todayBlocks(){const s=ymd(today()),di=dayInfo(s),bl=di.items.filter(x=>x.k=='block');const all=blocks();
- if(!all.length)return `<div class="card"><h3 style="margin-top:0">Study blocks</h3><p class="ph" style="margin:0">Set regular study times and they show here each day, on the Calendar, and in your phone's calendar. <a href="#planner-blocks">Plan study blocks</a></p></div>`;
- return `<div class="card"><h3 style="margin-top:0">Today's study blocks</h3>${bl.length?bl.map(x=>`<div class="row"><span>📚 ${blockLabel(x.b,s)}</span></div>`).join(''):`<p class="ph" style="margin:0">${di.kind=='teach'?'No study block today.':di.kind=='brk'?'Mid-term break: no study blocks this week.':'Not a teaching day.'}</p>`}<p style="margin:8px 0 0"><a class="btn mini" href="#planner-blocks">Edit blocks</a></p></div>`}
+function todayBlocks(){const t0=today(),days=[0,1].map(i=>ymd(addD(t0,i))),all=blocks(),g=gOn();
+ if(g)gLoadFor(days[0],days[1],'#home');
+ const row=(x,s)=>x.k=='block'?`<div class="row"><span>📚 ${blockLabel(x.b,s)}</span></div>`:x.k=='g'?`<div class="row"><span>🗓 <span class="ph">${x.e.all?'All day':esc(x.e.t)}</span> · <b>${esc(x.e.sum)}</b>${x.e.loc?` <span class="ph">· ${esc(x.e.loc)}</span>`:''}</span></div>`:x.k=='due'?`<div class="row"><span>📝 <b>Due:</b> ${x.t}</span></div>`:x.k=='hol'?`<div class="row"><span>🏖 ${esc(x.t)}</span></div>`:'';
+ const ord=x=>x.k=='g'&&x.e.all?0:x.k=='g'?1+(x.e.k||0)/2000:x.k=='block'?1+(+x.b.start.slice(0,2)*60+ +x.b.start.slice(3))/2000:0.5;
+ const sec=days.map((s,i)=>{const di=dayInfo(s),it=di.items.filter(x=>['block','g','due','hol'].includes(x.k)).sort((a,b)=>ord(a)-ord(b));if(i==1&&!it.length)return '';
+  return `<h4 style="margin:${i?'12px':'4px'} 0 2px">${i?'Tomorrow':'Today'} <span class="ph" style="font-weight:400;font-size:.8rem">${fmtD(pd(s))}</span></h4>${it.map(x=>row(x,s)).join('')||`<p class="ph" style="margin:2px 0">${all.length&&di.kind=='teach'?'No study block today.':di.kind=='brk'?'Mid-term break.':'Nothing planned.'}</p>`}`}).join('');
+ if(!all.length&&!g&&!days.some(s=>dayInfo(s).items.length))return `<div class="card"><h3 style="margin-top:0">Today</h3><p class="ph" style="margin:0">Set regular study times, or connect Google Calendar, and your day shows here. <a href="#planner-blocks">Study blocks</a> · <a href="#settings">Settings</a></p></div>`;
+ return `<div class="card"><h3 style="margin-top:0">Today${g?' <span class="chip done">Google</span>':''}</h3>${sec}<p style="margin:10px 0 0"><a class="btn mini" href="#planner-blocks">Study blocks</a> <a class="btn mini" href="#calendar">Calendar</a>${!g&&gSet()?' <a class="btn mini" href="#settings">Connect</a>':''}</p></div>`}
 function addBlock(){const g=i=>$('#'+i).value;if(!/^\d{2}:\d{2}$/.test(g('bk-start'))){toast('Pick a start time.');return}
  const b={id:Date.now().toString(36),day:+g('bk-day'),start:g('bk-start'),mins:+g('bk-mins'),unit:g('bk-unit'),note:g('bk-note').trim().slice(0,60)};ls.set('blocks',[...ls.get('blocks',[]),b]);route.keep=true;route();toast('Study block added')}
 function delBlock(id){ls.set('blocks',ls.get('blocks',[]).filter(b=>b.id!=id));route.keep=true;route()}
@@ -390,9 +396,9 @@ function blocksTab(){const bl=blocks(),t=curTerm();
  <div><label>Length</label><select id="bk-mins">${[30,45,60,90,120,180].map(m=>`<option value="${m}" ${m==60?'selected':''}>${m<60?m+' min':m/60+' hr'+(m>60?'s':'')}</option>`).join('')}</select></div>
  <div><label>Unit</label><select id="bk-unit"><option value="">Any unit</option>${ALL.units.map(u=>`<option value="${u.id}" ${u.id==D.id?'selected':''}>${pre(u)}</option>`).join('')}</select></div></div>
  <p><label class="ph" style="font-size:.8rem">Note (optional)</label><br><input type="text" id="bk-note" maxlength="60" placeholder="e.g. flashcards, past paper" style="width:100%;padding:7px;border-radius:8px;border:1px solid var(--card-border);background:var(--card);color:var(--text);font:inherit"></p>
- <button class="btn pri" onclick="addBlock()">＋ Add block</button></div>`;
+ <button class="btn pri" onclick="addBlock()">＋ Add</button></div>`;
  if(bl.length){const mins=bl.reduce((a,b)=>a+b.mins,0);h+=`<div class="card"><h3 style="margin-top:0">Your week</h3><div class="tablewrap"><table><tr>${DOW.map(d=>`<th>${d}</th>`).join('')}</tr><tr>${DOW.map((d,i)=>`<td style="vertical-align:top;font-size:.78rem">${bl.filter(b=>b.day==i).map(b=>`${b.start}<br><b>${b.unit?pre(unitOf(b.unit)||{cfg:{},id:b.unit}):'Any'}</b>`).join('<hr style="border:0;border-top:1px solid var(--card-border)">')}</td>`).join('')}</tr></table></div>
-  <p>${Math.round(mins/6)/10} hours a week.</p><button class="btn pri" onclick="blocksToCal()">📅 Add my study blocks to my calendar</button><p class="ph" style="font-size:.78rem">${t?`Repeats weekly until the end of ${esc(t.name)} teaching (${fmtS(t.end)}).`:''} If you change your blocks, delete the old ones in your calendar app first.</p></div>`}
+  <p>${Math.round(mins/6)/10} hours a week.</p><button class="btn pri" onclick="blocksToCal()">📅 Calendar</button><p class="ph" style="font-size:.78rem">${t?`Repeats weekly until the end of ${esc(t.name)} teaching (${fmtS(t.end)}).`:''} If you change your blocks, delete the old ones in your calendar app first.</p></div>`}
  return h}
 
 /* ---------- Term planner: one grid of all units by teaching week, like the CQ assessment planner ---------- */
@@ -412,7 +418,7 @@ function termPlanner(tid){const tl=TERMS.filter(t=>t.weeks);const t=tl.find(x=>x
   return `<tr><td class="u">${esc(u.cfg.unit||u.id)}<br><span class="ph">${pre(u)}</span></td><td class="sum">${(u.cfg.assessments||[]).map(a=>esc(a.name)).join('\n')}</td>${cols.map(cell).join('')}</tr>`}).join('');
  const census=(t.dates||[]).find(d=>/census/i.test(d[1]));
  return `<div class="card"><div class="ctl" style="margin:0 0 6px"><select onchange="location.hash='#planner-term';TPT=this.value;route()">${tl.map(x=>`<option value="${x.id}" ${x.id==t.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
-  <button class="btn mini" onclick="allDueToCal(ALL.units.filter(u=>{const ut=unitTerm(u);return !ut||ut.id=='${t.id}'}))">📅 Add all due dates</button></div>
+  <button class="btn mini" onclick="allDueToCal(ALL.units.filter(u=>{const ut=unitTerm(u);return !ut||ut.id=='${t.id}'}))">📅 All due</button></div>
   <h3 style="margin:4px 0">${esc(t.name)} Assessment Planner · ${esc(CAL.campus||'')} · CQUniversity</h3>
   <p style="margin:0;font-size:.85rem">${esc(t.name)}: ${fmtR([t.start,t.end])}${census?` · Census: ${fmtS(census[0])}`:''}${t.break?` · Mid-term break: ${fmtR(t.break)}`:''}${t.exams?` · Exams: ${fmtR(t.exams)}`:''}</p></div>
  <div class="card tablewrap" style="padding:8px">${units.length?`<table class="tp"><tr><th>Unit</th><th>Assessments</th>${cols.map(hd).join('')}</tr>${rows}</table>`:'<p class="ph">No units run in this term yet.</p>'}</div>
@@ -431,17 +437,18 @@ function calPick(s){CSEL=s;route.keep=true;route()}
 function calendarPage(){const base=CM||calStart(),y=base.getFullYear(),mo=base.getMonth(),first=new Date(y,mo,1),start=addD(first,-((first.getDay()+6)%7)),ts=ymd(today());
  let cells='';for(let i=0;i<42;i++){const d=addD(start,i),s=ymd(d);if(i==35&&d.getMonth()!=mo)break;const di=dayInfo(s),out=d.getMonth()!=mo;
   const lbl=di.kind=='teach'&&di.week&&(d.getDay()==1||d.getDate()==1)?`Wk ${di.week}`:di.kind=='brk'&&d.getDay()==1?'Break':di.kind=='exam'&&(s==di.term.exams[0]||d.getDay()==1)?'Exams':'';
-  const st=(di.items.some(x=>x.k=='due')?'📝':'')+(di.items.some(x=>x.k=='key')?'🎓':'')+(di.items.some(x=>x.k=='block')?'📚':'')+(di.hol?'🏖':'');
+  const st=(di.items.some(x=>x.k=='due')?'📝':'')+(di.items.some(x=>x.k=='key')?'🎓':'')+(di.items.some(x=>x.k=='block')?'📚':'')+(di.items.some(x=>x.k=='g')?'🗓':'')+(di.hol?'🏖':'');
   cells+=`<button class="cal-day ${di.kind} ${di.hol?'hol':''} ${out?'out':''} ${s==ts?'today':''} ${s==CSEL?'sel':''}" onclick="calPick('${s}')" aria-label="${d.toDateString()}${di.items.length?': '+di.items.length+' items':''}"><b>${d.getDate()}</b><small>${lbl}</small><em>${st}</em></button>`}
  const sel=CSEL?dayInfo(CSEL):null;
- let h=`<h2>Calendar</h2><div class="card"><div class="cal-top"><button class="btn" onclick="calMove(-1)" aria-label="Previous month">‹</button><h3>${first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h3><span><button class="btn mini" onclick="calMove(0)">Today</button> <button class="btn" onclick="calMove(1)" aria-label="Next month">›</button></span></div>
+ if(gOn())gLoadFor(ymd(start),ymd(addD(start,41)),'#calendar');
+ let h=`<h2>Calendar</h2>${GC.err&&gSet()?`<div class="card" style="border-left:4px solid var(--bad)">Google Calendar: ${esc(GC.err)} <a href="#settings">Settings</a></div>`:''}${gSet()&&!gOn()&&ls.get('gwas',false)?`<div class="card">Google sign-in expired. <button class="btn pri" onclick="gConnect()">Reconnect</button></div>`:''}<div class="card"><div class="cal-top"><button class="btn" onclick="calMove(-1)" aria-label="Previous month">‹</button><h3>${first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h3><span><button class="btn mini" onclick="calMove(0)">Today</button> <button class="btn" onclick="calMove(1)" aria-label="Next month">›</button></span></div>
  <div class="cal-grid">${DOW.map(d=>`<div class="cal-dow">${d}</div>`).join('')}${cells}</div>
- <div class="key"><span><i style="background:color-mix(in srgb,var(--accent) 7%,var(--card))"></i>Teaching</span><span><i style="background:color-mix(in srgb,#d9a400 18%,var(--card))"></i>Mid-term break</span><span><i style="background:color-mix(in srgb,var(--bad) 16%,var(--card))"></i>Exams</span><span><i style="background:var(--bg)"></i>Vacation</span><span>📝 due</span><span>🎓 key date</span><span>📚 study block</span><span>🏖 public holiday</span></div></div>`;
+ <div class="key"><span><i style="background:color-mix(in srgb,var(--accent) 7%,var(--card))"></i>Teaching</span><span><i style="background:color-mix(in srgb,#d9a400 18%,var(--card))"></i>Mid-term break</span><span><i style="background:color-mix(in srgb,var(--bad) 16%,var(--card))"></i>Exams</span><span><i style="background:var(--bg)"></i>Vacation</span><span>📝 due</span><span>🎓 key date</span><span>📚 study block</span><span>🗓 Google event</span><span>🏖 public holiday</span></div></div>`;
  if(sel){const d=pd(sel.s);h+=`<div class="card"><h3 style="margin-top:0">${fmtD(d)}</h3><p class="ph" style="margin:0 0 6px;font-size:.85rem">${sel.term?esc(sel.term.name)+' · ':''}${sel.kind=='teach'?`Week ${sel.week||'?'}`:sel.kind=='brk'?'Mid-term break':sel.kind=='exam'?'Exam period':sel.kind=='vac'?'University vacation':sel.kind=='closed'?'University closed':'Outside term'}</p>
   ${ALL.units.map(u=>{const w=unitWeekOn(u,sel.s);return w?`<div class="row"><span><b>${pre(u)}</b> · <a href="javascript:goUnit('${u.id}','#week-${w.n}')">Week ${w.n} ${esc(w.topic)}</a></span></div>`:''}).join('')}
-  ${sel.items.map(x=>`<div class="row"><span>${x.k=='due'?`📝 <b>Due:</b> ${x.t}<br><span class="ph" style="font-size:.8rem">${esc(x.a.due||'')}</span>`:x.k=='block'?`📚 ${blockLabel(x.b,sel.s)}`:x.k=='hol'?`🏖 ${esc(x.t)}`:`🎓 ${esc(x.t)}`}</span>${x.k=='due'?`<button class="btn mini" onclick="dueToCal('${x.u.id}',${x.i})">📅</button>`:''}</div>`).join('')||(ALL.units.some(u=>unitWeekOn(u,sel.s))?'':'<p class="ph">Nothing on this day.</p>')}</div>`}
+  ${sel.items.map(x=>`<div class="row"><span>${x.k=='due'?`📝 <b>Due:</b> ${x.t}<br><span class="ph" style="font-size:.8rem">${esc(x.a.due||'')}</span>`:x.k=='block'?`📚 ${blockLabel(x.b,sel.s)}`:x.k=='g'?`🗓 ${x.e.all?'All day':esc(x.e.t)} · <b>${esc(x.e.sum)}</b>${x.e.loc?` <span class="ph">· ${esc(x.e.loc)}</span>`:''}${x.e.link?` <a href="${esc(x.e.link)}" target="_blank" rel="noopener">open</a>`:''}`:x.k=='hol'?`🏖 ${esc(x.t)}`:`🎓 ${esc(x.t)}`}</span>${x.k=='due'?`<span style="display:flex;gap:4px;flex:none"><button class="btn mini" onclick="dueToCal('${x.u.id}',${x.i})" title="Phone calendar file">📅</button>${gOn()?`<button class="btn mini" onclick="gDueAdd('${x.u.id}',${x.i})" title="Add to Google Calendar">＋G</button>`:''}</span>`:''}</div>`).join('')||(ALL.units.some(u=>unitWeekOn(u,sel.s))?'':'<p class="ph">Nothing on this day.</p>')}</div>`}
  h+=`<div class="card"><h3 style="margin-top:0">Add to my phone calendar</h3><p style="margin-top:0;font-size:.88rem">Each button makes a calendar file: tap it and choose Add. Due dates get reminders a week, a day and 3 hours before.</p>
-  <button class="btn pri" onclick="allDueToCal()">📅 All due dates</button> <button class="btn" onclick="keyDatesToCal()">📅 ${CAL.year||''} term key dates</button> <button class="btn" onclick="blocksToCal()">📅 Study blocks</button></div>`;
+  <button class="btn pri" onclick="allDueToCal()">📅 All due</button> <button class="btn" onclick="keyDatesToCal()">📅 Key dates</button> <button class="btn" onclick="blocksToCal()">📅 Study blocks</button>${gCalButtons()}</div>`;
  h+=academicCalendar();return h}
 function academicCalendar(){const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
  return `<div class="card"><h3 style="margin-top:0">${CAL.year||''} academic calendar · CQUniversity</h3>${TERMS.filter(t=>t.weeks).map(t=>`<h4 style="margin:12px 0 4px">${esc(t.name)}</h4><div class="tablewrap"><table>
@@ -452,7 +459,7 @@ function academicCalendar(){const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr
   <p class="ph" style="font-size:.78rem">${esc(CAL.holidays_note||'')}<br>${msgBody(CAL.note||'')}Sources: ${msgBody((CAL.source||'')+'; '+(CAL.holidays_source||''))}</p></div>`}
 
 /* ---------- Settings: grouped list with backup and restore of progress ---------- */
-function lsAll(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}}catch(e){}return o}
+function lsAll(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k=='gtoken'||k=='gwas')continue;o[k]=localStorage.getItem(k)}}catch(e){}return o}
 function backupText(){return JSON.stringify({app:'StudyToday',version:APP_VERSION,saved:new Date().toISOString(),data:lsAll()},null,1)}
 function doBackup(share){const txt=backupText(),name=`studytoday-backup-${ymd(new Date())}.json`;ls.set('lastBackup',new Date().toISOString());
  const f=typeof File=='function'?new File([txt],name,{type:'application/json'}):null;
@@ -461,7 +468,7 @@ function copyBackup(){const t=backupText();(navigator.clipboard?navigator.clipbo
 let RS=null;
 function readRestore(txt){try{const o=JSON.parse(txt);if(o.app!='StudyToday'||!o.data||typeof o.data!='object')throw 0;RS=o;route.keep=true;route();$('#rs-prev')&&$('#rs-prev').scrollIntoView({block:'center'})}catch(e){toast('That is not a StudyToday backup.')}}
 function pickRestore(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>readRestore(r.result);r.readAsText(f)}
-function applyRestore(){if(!RS)return;try{localStorage.clear();Object.entries(RS.data).forEach(([k,v])=>localStorage.setItem(k,v))}catch(e){toast('Restore failed: '+e.message);return}RS=null;toast('Progress restored');setTimeout(()=>location.reload(),700)}
+function applyRestore(){if(!RS)return;try{const keep=['gtoken','gwas'].map(k=>[k,localStorage.getItem(k)]);localStorage.clear();Object.entries(RS.data).forEach(([k,v])=>localStorage.setItem(k,v));keep.forEach(([k,v])=>{if(v!=null)localStorage.setItem(k,v)})}catch(e){toast('Restore failed: '+e.message);return}RS=null;toast('Progress restored');setTimeout(()=>location.reload(),700)}
 let RESET=0;function resetAll(){if(Date.now()-RESET>4000){RESET=Date.now();toast('Tap again within 4 seconds to erase progress on this device');return}const keep=themePref();try{localStorage.clear();localStorage.setItem('theme',keep)}catch(e){}toast('Progress erased');setTimeout(()=>location.reload(),700)}
 function settingsPage(){const cur=themePref(),st=ALL.units.reduce((a,u)=>a+studied(u).length,0),bl=ls.get('blocks',[]).length,lb=ls.get('lastBackup',null),n=Object.keys(lsAll()).length;
  const row=(ic,b,sm,act,cls)=>`<button type="button" class="sx-row ${cls||''}" onclick="${act}"><span class="ic">${ic}</span><span class="rt"><b>${b}</b><small>${sm}</small></span></button>`;
@@ -469,21 +476,22 @@ function settingsPage(){const cur=themePref(),st=ALL.units.reduce((a,u)=>a+studi
  <div class="sx-grp">Appearance</div><div class="sx"><div class="sx-row" style="cursor:default"><span class="ic">🌓</span><span class="rt"><b>Theme</b><small>Saved on this device and kept after reload</small></span><span class="seg">${['auto','light','dark'].map(t=>`<button class="btn ${t==cur?'pri':''}" onclick="setTheme('${t}')">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</span></div></div>
  <div class="sx-grp">Text size</div><div class="sx"><div class="sx-row" style="cursor:default"><span class="ic">🔠</span><span class="rt"><b>Text size</b><small>Scales every page on this device</small></span><span class="seg">${[['Small',.9],['Normal',1],['Large',1.15],['Larger',1.3]].map(([l,v])=>`<button class="btn ${Math.abs((parseFloat(localStorage.getItem('fs'))||1)-v)<.01?'pri':''}" onclick="fsSet(${v})">${l}</button>`).join('')}</span></div></div>
  <div class="sx-grp">Your progress</div><div class="sx">
-  <div class="sx-row" style="cursor:default"><span class="ic">💾</span><span class="rt"><b>Saved on this phone only</b><small>${st} studied week${st==1?'':'s'} ticked · ${bl} study block${bl==1?'':'s'} · ${n} saved items · last backup: ${lb?fmtD(new Date(lb)):'never'}</small></span></div>
-  ${row('⬇️','Back up progress','Download a backup file (keep it in Files, iCloud Drive or email it to yourself)','doBackup(false)')}
-  ${navigator.share?row('📤','Share backup','Send the backup file to Notes, Mail, AirDrop or Drive','doBackup(true)'):''}
-  ${row('📋','Copy backup as text','For when a download does not work in the Home Screen app','copyBackup()')}
-  <label class="sx-row"><span class="ic">⬆️</span><span class="rt"><b>Restore from a backup file</b><small>Replaces the progress on this device with the backup</small></span><input type="file" accept=".json,application/json,text/plain" style="display:none" onchange="pickRestore(this)"></label>
-  <div class="sx-row" style="cursor:default;display:block"><small class="ph">Or paste backup text and tap Check:</small><textarea id="rs-text" style="min-height:60px;margin-top:4px" placeholder='{"app":"StudyToday", ...}'></textarea><button class="btn" onclick="readRestore($('#rs-text').value)">Check backup</button></div>
-  ${RS?`<div class="sx-row" id="rs-prev" style="display:block;background:color-mix(in srgb,var(--accent) 8%,var(--card))"><b>Backup from ${fmtD(new Date(RS.saved))}</b><small class="ph">StudyToday v${esc(RS.version||'?')} · ${Object.keys(RS.data).length} saved items · ${Object.keys(RS.data).filter(k=>k.startsWith('studied:')).map(k=>{try{return JSON.parse(RS.data[k]).length}catch(e){return 0}}).reduce((a,b)=>a+b,0)} studied weeks</small><p style="margin:8px 0 0"><button class="btn pri" onclick="applyRestore()">Restore this backup</button> <button class="btn" onclick="RS=null;route.keep=true;route()">Cancel</button></p></div>`:''}
-  ${row('🗑️','Erase progress on this device','Clears ticks, study blocks and saved answers (tap twice)','resetAll()','danger')}</div>
+  <div class="sx-row" style="cursor:default"><span class="ic">💾</span><span class="rt"><b>Saved here</b><small>${st} studied week${st==1?'':'s'} ticked · ${bl} study block${bl==1?'':'s'} · ${n} saved items · last backup: ${lb?fmtD(new Date(lb)):'never'}</small></span></div>
+  ${row('⬇️','Back up','Download a backup file (keep it in Files, iCloud Drive or email it to yourself)','doBackup(false)')}
+  ${navigator.share?row('📤','Share','Send the backup file to Notes, Mail, AirDrop or Drive','doBackup(true)'):''}
+  ${row('📋','Copy text','For when a download does not work in the Home Screen app','copyBackup()')}
+  <label class="sx-row"><span class="ic">⬆️</span><span class="rt"><b>Restore file</b><small>Replaces the progress on this device with the backup</small></span><input type="file" accept=".json,application/json,text/plain" style="display:none" onchange="pickRestore(this)"></label>
+  <div class="sx-row" style="cursor:default;display:block"><small class="ph">Or paste backup text and tap Check:</small><textarea id="rs-text" style="min-height:60px;margin-top:4px" placeholder='{"app":"StudyToday", ...}'></textarea><button class="btn" onclick="readRestore($('#rs-text').value)">Check</button></div>
+  ${RS?`<div class="sx-row" id="rs-prev" style="display:block;background:color-mix(in srgb,var(--accent) 8%,var(--card))"><b>Backup from ${fmtD(new Date(RS.saved))}</b><small class="ph">StudyToday v${esc(RS.version||'?')} · ${Object.keys(RS.data).length} saved items · ${Object.keys(RS.data).filter(k=>k.startsWith('studied:')).map(k=>{try{return JSON.parse(RS.data[k]).length}catch(e){return 0}}).reduce((a,b)=>a+b,0)} studied weeks</small><p style="margin:8px 0 0"><button class="btn pri" onclick="applyRestore()">Restore</button> <button class="btn" onclick="RS=null;route.keep=true;route()">Cancel</button></p></div>`:''}
+  ${row('🗑️','Erase','Clears ticks, study blocks and saved answers (tap twice)','resetAll()','danger')}</div>
+${gSettings()}
  <div class="sx-grp">Calendar</div><div class="sx">
-  ${row('📅','Add all due dates to my calendar','With reminders a week, a day and 3 hours before','allDueToCal()')}
-  ${row('🎓',`Add ${CAL.year||''} term key dates`,'Week 1, census, mid-term break and exam periods','keyDatesToCal()')}
+  ${row('📅','Due dates','With reminders a week, a day and 3 hours before','allDueToCal()')}
+  ${row('🎓','Key dates','Week 1, census, mid-term break and exam periods','keyDatesToCal()')}
   ${row('📚','Study blocks','Set weekly study times','location.hash=\'#planner-blocks\'')}</div>
  <div class="sx-grp">Updates</div><div class="sx">
-  ${row('🔄','Version and updates',`<span id="sx-ver">${verLine()}</span>`,'onVerTap()')}
-  ${row('🌐','Open the newest site','Skips the copy saved on this phone',`location.href=SITE_URL+'?v='+Date.now().toString(36)`)}</div>
+  ${row('🔄','Updates',`<span id="sx-ver">${verLine()}</span>`,'onVerTap()')}
+  ${row('🌐','Newest site','Skips the copy saved on this phone',`location.href=SITE_URL+'?v='+Date.now().toString(36)`)}</div>
  <div class="sx-grp">About</div><div class="sx">
   <a class="sx-row" href="https://github.com/yanw9119-cryoprecipitate/Study-Today" target="_blank" rel="noopener"><span class="ic">ℹ️</span><span class="rt"><b>StudyToday v${APP_VERSION}</b><small>One study site for all your units. Units: ${ALL.units.map(pre).join(', ')}</small></span></a></div>`}
 if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
@@ -504,10 +512,74 @@ function weekHeader(w){const i=D.weeks.findIndex(x=>x.n==w.n),pv=D.weeks[i-1],nx
  <h2 style="margin:6px 0">Week ${w.n} | ${esc(w.topic)}</h2><p class="ph" style="margin:0 0 8px;font-size:.82rem">${w.dates?fmtS(w.dates)+' – '+fmtS(ymd(addD(pd(w.dates),6)))+' · ':''}${s.have} of ${s.tot} parts ready · <label style="cursor:pointer"><input type="checkbox" ${s.st?'checked':''} onchange="toggleStudiedHere(${w.n})"> Studied</label></p>`}
 function toolsPage(){const t=(h,ic,b,sm)=>`<a class="ttile" href="${h}"><span class="ic">${ic}</span><b>${b}</b><small>${sm}</small></a>`,oc=openReqs().length;
  const cards=D.weeks.reduce((a,w)=>a+w.cards.length,0),gl=glossaryAll().length;
- return `<h2>Tools</h2><div class="sx-grp">Study</div><div class="tgrid">${t('#weeks','🗂','Weeks',`${D.weeks.length} weeks, status and quick links`)}${t('#drill-all','🎯','Drill all weeks',cards?cards+' cards mixed':'No cards yet')}${t('#glossary','📚','Glossary',gl?gl+' terms':'No terms yet')}${t('#assess','📋','Assessments',(D.cfg.assessments||[]).length+' items')}${t('#exam','📝','Exam Week',D.exam?'Past-paper practice':'Not built yet')}</div>
+ return `<h2>Tools</h2><div class="sx-grp">Study</div><div class="tgrid">${t('#weeks','🗂','Weeks',`${D.weeks.length} weeks, status and quick links`)}${t('#drill-all','🎯','Drill all',cards?cards+' cards mixed':'No cards yet')}${t('#glossary','📚','Glossary',gl?gl+' terms':'No terms yet')}${t('#assess','📋','Assessments',(D.cfg.assessments||[]).length+' items')}${t('#exam','📝','Exam Week',D.exam?'Past-paper practice':'Not built yet')}</div>
  <div class="sx-grp">Plan</div><div class="tgrid">${t('#planner','✅','Planner','Countdowns and week progress')}${t('#planner-term','🧭','Term planner','All units by teaching week')}${t('#planner-blocks','⏰','Study blocks','Weekly study times')}${t('#calendar','📅','Calendar',(CAL.year||'')+' term dates and due dates')}</div>
  <div class="sx-grp">Chats and app</div><div class="tgrid">${t('#comms','💬','Coordination',oc?oc+' open request'+(oc>1?'s':''):'Messages between chats')}${t('#settings','⚙️','Settings','Theme, text size, backup, updates')}</div>`}
 function fsSet(v){try{localStorage.setItem('fs',v)}catch(e){}document.documentElement.style.setProperty('--fs',v);route.keep=true;if(location.hash=='#settings')route()}
+/* ---------- Google Calendar (optional): sign in with Google, read events, add events. Everything runs in the browser. ---------- */
+const GSCOPE='https://www.googleapis.com/auth/calendar.events',GAPI='https://www.googleapis.com/calendar/v3/calendars/primary/events',TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Australia/Melbourne'}catch(e){return 'Australia/Melbourne'}})();
+const GC={cid:ls.get('gcid',''),tok:null,exp:0,ev:{},have:new Set(),err:'',busy:false,tc:null};
+(()=>{const t=ls.get('gtoken',null);if(t&&t.exp>Date.now()){GC.tok=t.t;GC.exp=t.exp}})();
+const gOn=()=>!!(GC.tok&&GC.exp>Date.now()),gSet=()=>/^[\w.-]+\.apps\.googleusercontent\.com$/.test(GC.cid||'');
+function gStatus(){return !gSet()?'Not set up':gOn()?'Connected':ls.get('gwas',false)?'Sign-in expired: tap Connect':'Not connected'}
+function gLoadLib(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('Could not load Google sign-in (offline or blocked).'));document.head.appendChild(s)})}
+function gSaveId(){const v=($('#g-cid')||{}).value||'';const t=v.trim();if(t&&!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(t)){toast('That does not look like a client ID. It ends in .apps.googleusercontent.com');return}
+ GC.cid=t;ls.set('gcid',t);if(!t)gDisconnect(true);route.keep=true;route();toast(t?'Client ID saved':'Client ID removed')}
+async function gConnect(){if(!gSet()){toast('Add your client ID first (see the setup steps).');return}
+ try{await gLoadLib();GC.err='';if(!GC.tc)GC.tc=google.accounts.oauth2.initTokenClient({client_id:GC.cid,scope:GSCOPE,callback:r=>{
+   if(r.error){GC.err=r.error_description||r.error;toast('Google: '+GC.err)}else{GC.tok=r.access_token;GC.exp=Date.now()+(+r.expires_in||3600)*1000-60000;ls.set('gtoken',{t:GC.tok,exp:GC.exp});ls.set('gwas',true);GC.ev={};GC.have=new Set();toast('Google Calendar connected')}
+   route.keep=true;route()},error_callback:e=>{toast('Google sign-in closed: '+(e.type||'cancelled'))}});
+  GC.tc.requestAccessToken({prompt:gOn()?'':'consent'})}catch(e){toast(e.message)}}
+function gDisconnect(quiet){const t=GC.tok;GC.tok=null;GC.exp=0;GC.ev={};GC.have=new Set();GC.tc=null;try{localStorage.removeItem('gtoken');localStorage.removeItem('gwas')}catch(e){}
+ try{if(t&&window.google&&google.accounts)google.accounts.oauth2.revoke(t,()=>{})}catch(e){}if(!quiet){toast('Google Calendar disconnected');route.keep=true;route()}}
+async function gFetch(url,opt){const r=await fetch(url,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+GC.tok},(opt||{}).headers)}));
+ if(r.status==401){GC.tok=null;GC.exp=0;try{localStorage.removeItem('gtoken')}catch(e){}throw new Error('Google sign-in expired. Tap Connect in Settings.')}
+ if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}const e=new Error(m||'Google error '+r.status);e.status=r.status;throw e}return r.json()}
+function gNorm(e){if(e.status=='cancelled')return[];const a=e.start||{},b=e.end||{};let out=[];
+ if(a.date){let d=pd(a.date),end=pd(b.date||a.date);if(+end<=+d)end=addD(d,1);for(;d<end;d=addD(d,1))out.push({s:ymd(d),t:'',all:true,sum:e.summary||'(no title)',id:e.id,loc:e.location||'',link:e.htmlLink})}
+ else if(a.dateTime){const d=new Date(a.dateTime),f=x=>x.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});out.push({s:ymd(d),t:f(d)+(b.dateTime?'–'+f(new Date(b.dateTime)):''),k:d.getHours()*60+d.getMinutes(),all:false,sum:e.summary||'(no title)',id:e.id,loc:e.location||'',link:e.htmlLink})}return out}
+async function gRange(s0,s1){if(!gOn())return false;const key=s0+'|'+s1;if(GC.have.has(key))return false;GC.have.add(key);
+ try{let all=[],pt='';do{const q=new URLSearchParams({timeMin:pd(s0).toISOString(),timeMax:addD(pd(s1),1).toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:'250',fields:'nextPageToken,items(id,summary,location,htmlLink,status,start,end)'});if(pt)q.set('pageToken',pt);
+  const j=await gFetch(GAPI+'?'+q);all=all.concat(j.items||[]);pt=j.nextPageToken||''}while(pt&&all.length<1500);
+  for(let d=pd(s0);d<=pd(s1);d=addD(d,1))GC.ev[ymd(d)]=[];all.forEach(e=>gNorm(e).forEach(x=>{(GC.ev[x.s]=GC.ev[x.s]||[]).push(x)}));
+  Object.values(GC.ev).forEach(l=>l.sort((a,b)=>(b.all-a.all)||(a.k-b.k)));GC.err='';return true}
+ catch(e){GC.have.delete(key);GC.err=e.message;toast(e.message);return false}}
+const gDay=s=>GC.ev[s]||[];
+function gRefresh(){GC.ev={};GC.have=new Set();route.keep=true;route()}
+function gLoadFor(s0,s1,hash){gRange(s0,s1).then(ch=>{if(ch&&location.hash==hash){route.keep=true;route()}})}
+/* build events for Google (a fixed id makes "Add" safe to repeat: a second add says already there) */
+const gId=u=>'st'+Array.from(u).map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('').slice(0,300);
+const gRem=m=>({useDefault:false,overrides:m.map(x=>({method:'popup',minutes:x}))});
+function gDueEv(u,a){const s=a.due_date;if(!s)return null;const m=/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(a.due||'');const base={id:gId(`due-${u.id}-${slug(a.name)}-${icsD(s)}`),summary:`${u.cfg.prefix||u.id} due: ${a.name}`,description:`${u.cfg.unit||''}\n${a.due||''}\nFrom StudyToday`};
+ if(m){const h=(+m[1]%12)+(m[3].toLowerCase()=='pm'?12:0),st=`${s}T${p2(h)}:${m[2]||'00'}:00`,en=`${s}T${p2(h)}:${p2(+(m[2]||0)+30>=60?59:+(m[2]||0)+30)}:00`;return Object.assign(base,{start:{dateTime:st,timeZone:TZ},end:{dateTime:en,timeZone:TZ},reminders:gRem([10080,1440,180])})}
+ return Object.assign(base,{start:{date:s},end:{date:ymd(addD(pd(s),1))},reminders:gRem([10080,900])})}
+function gKeyEvs(){const ev=[];TERMS.filter(t=>t.weeks).forEach(t=>{const tag=slug(t.name),one=(k,sum,s,e,rem)=>ev.push({id:gId(`${k}-${tag}`),summary:sum,description:CAL.note||'',start:{date:s},end:{date:ymd(addD(pd(e||s),1))},reminders:gRem(rem||[])});
+ one('w1',`${t.name}: Week 1 starts`,t.start,null,[10080]);if(t.break)one('brk',`${t.name}: mid-term break`,t.break[0],t.break[1]);if(t.exams)one('ex',`${t.name}: exam period`,t.exams[0],t.exams[1],[20160]);
+ (t.dates||[]).forEach(d=>one(slug(d[1]),`${d[1]} (${t.name})`,d[0],null,/census|add units/i.test(d[1])?[4320]:[]))});return ev}
+function gBlockEvs(){const bl=blocks(),t=curTerm();if(!bl.length||!t)return [];const from=ymd(today())>t.start?ymd(today()):t.start;
+ return bl.map(b=>{let d=pd(from);while((d.getDay()+6)%7!=b.day)d=addD(d,1);if(inR(ymd(d),t.break))d=addD(d,7);const u=unitOf(b.unit),s=ymd(d),en=endT(b),exd=t.break?[`EXDATE;TZID=${TZ}:${icsD(ymd(addD(pd(t.break[0]),b.day)))}T${b.start.replace(':','')}00`]:[];
+  return {id:gId(`block-${b.id}-${t.id}`),summary:`Study${u?': '+(u.cfg.prefix||u.id):''}${b.note?' · '+b.note:''}`,description:`StudyToday study block, weekly during ${t.name} teaching weeks`,start:{dateTime:`${s}T${b.start}:00`,timeZone:TZ},end:{dateTime:`${s}T${en}:00`,timeZone:TZ},recurrence:[`RRULE:FREQ=WEEKLY;UNTIL=${icsD(t.end)}T235959Z`,...exd],reminders:gRem([10])}}).filter(Boolean)}
+async function gAdd(evs,label){if(!evs.length){toast('Nothing with a date to add yet.');return}if(!gOn()){toast('Connect Google Calendar first (Settings).');return}let n=0,dup=0,bad='';
+ for(const e of evs){try{await gFetch(GAPI+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(e)});n++}catch(x){if(x.status==409)dup++;else{bad=x.message;break}}}
+ toast(bad?'Google: '+bad:`Google Calendar: ${n} added${dup?`, ${dup} already there`:''} (${label})`);if(n){GC.ev={};GC.have=new Set();route.keep=true;route()}}
+const gDueAdd=(uid,i)=>{const u=ALL.units.find(x=>x.id==uid);gAdd([gDueEv(u,u.cfg.assessments[i])].filter(Boolean),'due date')};
+const gAllDue=units=>{const ev=[];(units||ALL.units).forEach(u=>(u.cfg.assessments||[]).forEach(a=>{const e=gDueEv(u,a);if(e)ev.push(e)}));return gAdd(ev,'due dates')};
+function gCalButtons(){return gOn()?`<p style="margin:10px 0 4px"><b>Google Calendar</b> <span class="chip done">connected</span></p><button class="btn pri" onclick="gAllDue()">＋ Due dates</button> <button class="btn" onclick="gAdd(gKeyEvs(),'key dates')">＋ Key dates</button> <button class="btn" onclick="gAdd(gBlockEvs(),'study blocks')">＋ Study blocks</button> <button class="btn" onclick="gRefresh()">↻ Refresh</button>`
+ :`<p style="margin:10px 0 0;font-size:.88rem">See and add your Google Calendar events here: <a href="#settings">connect Google Calendar in Settings</a>${gSet()?'':' (needs a free client ID, steps are there)'}.</p>`}
+function gSettings(){const st=gStatus(),on=gOn(),origin=location.origin&&location.origin!='null'?location.origin:'https://yanw9119-cryoprecipitate.github.io';
+ return `<div class="sx-grp">Google Calendar</div><div class="sx">
+  <div class="sx-row" style="cursor:default"><span class="ic">🗓</span><span class="rt"><b>Google Calendar <span class="chip ${on?'done':''}">${st}</span></b><small>Shows your Google events on the Calendar and Today, and adds due dates and study blocks to it. Read and add events only. The sign-in stays on this device and is not part of backups.</small></span></div>
+  <div class="sx-row" style="cursor:default;display:block"><small class="ph">Your Google client ID (free, public, no password):</small><input type="text" id="g-cid" value="${esc(GC.cid)}" placeholder="1234567890-abc123.apps.googleusercontent.com" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;margin:4px 0;padding:8px;border-radius:8px;border:1px solid var(--card-border);background:var(--card);color:var(--text);font:inherit;font-size:.85rem">
+   <button class="btn" onclick="gSaveId()">Save ID</button> ${gSet()?(on?`<button class="btn" onclick="gDisconnect()">Disconnect</button> <button class="btn" onclick="gRefresh()">↻ Refresh</button>`:`<button class="btn pri" onclick="gConnect()">Connect</button>`):''}</div>
+  <details class="sx-row" style="display:block"><summary style="cursor:pointer;font-weight:700">Setup guide</summary>
+   <ol style="padding-left:20px;font-size:.86rem;line-height:1.5;margin:8px 0 0"><li>Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com/projectcreate</a>, sign in with the Google account that owns your calendar, name the project <b>StudyToday</b> and press Create.</li>
+   <li>Open <a href="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com" target="_blank" rel="noopener">the Google Calendar API page</a> and press <b>Enable</b> (check StudyToday is the project at the top).</li>
+   <li>Open <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a> and press <b>Get started</b>: app name <b>StudyToday</b>, your email as support email, audience <b>External</b>, your email again as contact, accept, Create.</li>
+   <li>In <b>Audience</b> leave it on <b>Testing</b> and press <b>Add users</b>: add your own Gmail address. In <b>Data Access</b> press <b>Add or remove scopes</b>, tick <b>Google Calendar API ... .../auth/calendar.events</b> (see and edit events), Update, Save.</li>
+   <li>In <b>Clients</b> press <b>Create client</b>: type <b>Web application</b>, name StudyToday. Under <b>Authorised JavaScript origins</b> press Add URI and paste exactly <code id="g-origin">${esc(origin)}</code> (no slash or path at the end). Leave redirect URIs empty. Press Create.</li>
+   <li>Copy the <b>Client ID</b> shown (ends in .apps.googleusercontent.com), paste it in the box above, press <b>Save ID</b>, then <b>Connect</b>.</li>
+   <li>Google shows "Google hasn't verified this app" because it is your own test app: press <b>Advanced</b>, then <b>Go to StudyToday (unsafe)</b>, tick the calendar permission and Continue.</li></ol>
+   <p class="ph" style="font-size:.78rem;margin:8px 0 0">The sign-in lasts about an hour, then the Calendar page asks you to tap Connect again. Only your primary calendar is read. To undo everything, press Disconnect and remove StudyToday at <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</p></details></div>`}
 /* search results: clear the search box so the clicked result opens */
 $('#view').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&$('#q').value.trim()){$('#q').value='';if(a.getAttribute('href')==location.hash){e.preventDefault();route()}}});
 $('#nav').innerHTML=navHtml();$('#menu').onclick=()=>$('#nav').classList.toggle('open');$('#tbMore').onclick=e=>{e.stopPropagation();$('#nav').classList.toggle('open')};
