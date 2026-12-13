@@ -14,9 +14,11 @@ panel-config.json assessments may add "due_date": "YYYY-MM-DD" (used by the Plan
   without it the build guesses a date from the "due" text (e.g. "Fri 9 Apr 2027", "Week 7 Monday").
 comms/*.md   coordination messages between unit chats and the coordinator (see COMMS.md);
   shown on the Coordination page.
+panel/calendar.json  CQUniversity term dates (census, mid-term break, exams) and Victorian public holidays;
+  used by the Term planner, the Calendar page and "Add to calendar". Edit it when CQU publishes final dates.
 Missing files show a placeholder.  Run:  python3 panel/build_panel.py
 """
-import csv, datetime, glob, json, os, re, sys
+import csv, datetime, glob, hashlib, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "content")
 
@@ -100,10 +102,15 @@ units = []
 for d in sorted(glob.glob(os.path.join(CONTENT, "*", "panel-config.json"))):
     uid = os.path.basename(os.path.dirname(d))
     units.append(build_unit(uid, os.path.dirname(d)))
-data = {"units": units, "comms": build_comms(os.path.join(ROOT, "comms")), "version": (rd(os.path.join(ROOT, "VERSION")) or "1.0.0").strip()}
+data = {"units": units, "comms": build_comms(os.path.join(ROOT, "comms")),
+        "cal": json.loads(rd(os.path.join(ROOT, "panel", "calendar.json")) or "{}"),
+        "version": (rd(os.path.join(ROOT, "VERSION")) or "1.0.0").strip()}
 tpl = rd(os.path.join(ROOT, "panel", "panel_template.html"))
 blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+# Build id: changes whenever the content or the template changes, so the app's update badge
+# notices every rebuild (unit pushes often keep the same version number).
+build = hashlib.sha1((tpl + blob).encode("utf-8")).hexdigest()[:8]
 out = tpl.replace("/*__DATA__*/null", blob).replace("__VERSION__", data["version"]) \
-         .replace("__TITLE__", "StudyToday")
+         .replace("__BUILD__", build).replace("__TITLE__", "StudyToday")
 open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(out)
 print("built index.html", len(out), "bytes;", len(units), "unit(s)")
