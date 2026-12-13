@@ -76,6 +76,8 @@ nav a.wchip{padding:0;display:flex}.wchip.soon{color:var(--muted);font-weight:50
 .wf{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.78rem;margin-top:auto}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .ttile{display:flex;flex-direction:column;gap:2px;border:1px solid var(--card-border);border-radius:12px;background:var(--card);color:var(--text);text-decoration:none;padding:12px;min-width:0}.ttile .ic{font-size:1.4rem}.ttile b{font-size:.92rem}.ttile small{color:var(--muted);font-size:.74rem;line-height:1.3}
+.sec>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:1.05rem}.sec>summary::-webkit-details-marker{display:none}.sec>summary::after{content:"▾";transition:transform .15s;color:var(--mut,#888)}.sec:not([open])>summary::after{transform:rotate(-90deg)}.sec[open]>summary{margin-bottom:8px}.sec>summary .ph{font-weight:400;font-size:.8rem}
+.badge2{float:right;background:var(--accent);color:#fff;border-radius:999px;font-size:.7rem;padding:0 7px;font-weight:700}.wkchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.wkchips a{padding:2px 9px;border-radius:999px;border:1px solid var(--line,#ccc);font-size:.8rem;text-decoration:none}
 .tabbar{display:none}.upill{display:none}
 .nunits{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:5px;margin-bottom:4px}
 .nut{display:flex;flex-direction:column;align-items:flex-start;gap:0;border:1px solid var(--card-border);border-radius:9px;background:var(--card);color:var(--text);font:inherit;padding:6px 7px;cursor:pointer;text-align:left;min-width:0}
@@ -145,21 +147,22 @@ function navHtml(){const chip=w=>{const x=wState(D,w);return `<a class="wchip ${
  let h=`<h1>StudyToday</h1><button class="ver verb" onclick="onVerTap()">v${APP_VERSION}</button><div class="grp">Unit</div><div class="nunits">${ALL.units.map(u=>`<button class="nut ${u.id==D.id?'on':''}" onclick="setUnit('${u.id}')" title="${esc(u.cfg.unit||u.id)}" aria-pressed="${u.id==D.id}"><b>${pre(u)}</b><small>${esc(uName(u))}</small></button>`).join('')}</div>
  <div class="grp">Study</div><a href="#home">Home</a><a href="#weeks">Weeks</a><a href="#assess">Assessments</a><a href="#exam">Exam Week</a>
  <div class="grp">Weeks <span class="ph" style="text-transform:none;letter-spacing:0">· ✓ studied</span></div><div class="wchips">${D.weeks.map(chip).join('')}</div>
- <div class="grp">Tools</div><a href="#tools">All tools</a><a href="#planner">Planner</a><a href="#calendar">Calendar</a><a href="#glossary">Glossary</a>`;const oc=openReqs().length;h+=`<a href="#comms">Coordination${oc?`<span class="badge">${oc}</span>`:''}</a><div class="grp">App</div><a href="#settings">Settings</a>`;return h}
+ <div class="grp">Tools</div><a href="#tools">All tools</a><a href="#progress">Progress</a><a href="#planner">Planner</a><a href="#calendar">Calendar</a><a href="#glossary">Glossary</a>`;const nr=needReply().length,un=unreadIds().length;h+=`<a href="#comms">Coordination${nr?`<span class="badge" title="Need your reply">${nr}</span>`:un?`<span class="badge2" title="Unread">${un}</span>`:''}</a><div class="grp">App</div><a href="#settings">Settings</a>`;return h}
 /* unit name without the code in brackets, and the code on its own */
 const uName=u=>String(u.cfg.unit||u.id).replace(/\s*\([^)]*\)\s*$/,''),uCode=u=>(/\(([^)]*)\)\s*$/.exec(u.cfg.unit||'')||[])[1]||'';
 function nextDue(u){return deadlines([u]).filter(x=>x.n!=null&&x.n>=0).sort((a,b)=>a.n-b.n)[0]}
-function unitTiles(){return `<div class="card"><div class="cal-top" style="margin-bottom:8px"><h3>Your units</h3><span class="ph" style="font-size:.8rem">${fmtD(today())}</span></div><div class="units">${ALL.units.map(u=>{const c=curWeek(u),nd=nextDue(u),st=studied(u).length,tot=u.weeks.length||1;
+const foldSave=(id,o)=>{const m=ls.get('sec',{});m[id]=o?1:0;ls.set('sec',m)};
+function fold(id,title,body,def=true){const m=ls.get('sec',{}),o=id in m?!!m[id]:def;return `<details class="card sec" ${o?'open':''} ontoggle="foldSave('${id}',this.open)"><summary><span>${title}</span></summary>${body}</details>`}
+function unitTiles(){return fold('units',`Your units <span class="ph">${fmtD(today())}</span>`,`<div class="units">${ALL.units.map(u=>{const c=curWeek(u),nd=nextDue(u),st=studied(u).length,tot=u.weeks.length||1;
  const wl=c.state=='in'?`Week ${c.w.n} · ${esc(c.w.topic)}`:c.state=='before'?`Starts ${fmtS(c.w.dates)}`:c.state=='break'?'Mid-term break':c.state=='after'?'Revision and exams':'Week dates coming';
  return `<button class="utile ${u.id==D.id?'on':''}" onclick="setUnit('${u.id}')" aria-pressed="${u.id==D.id}"><span class="pf">${pre(u)}${u.id==D.id?' <span class="chip" style="font-size:.62rem;vertical-align:2px">open</span>':''}</span><span class="nm">${esc(uName(u))}</span><span class="cd">${esc(uCode(u))}</span>
   <span class="wk">${wl}</span><span class="wk">${nd?`Next: ${esc(nd.a.name.replace(/\s*\(.*$/,''))} ${dueChip(nd.n)}`:'No dated deadlines ahead'}</span>
-  <span class="bar" title="Studied ${st} of ${tot} weeks"><i style="width:${Math.round(st*100/tot)}%"></i></span><span class="wk">Studied ${st} of ${tot} weeks</span></button>`}).join('')}</div></div>`}
+  <span class="bar" title="Studied ${st} of ${tot} weeks"><i style="width:${Math.round(st*100/tot)}%"></i></span><span class="wk">Studied ${st} of ${tot} weeks</span></button>`}).join('')}</div>`)}
 function home(){const c=curWeek(D),wk=c.w?c.w.n:nowWeek(D),as=D.cfg.assessments||[],QL=[['notes','📖 Notes'],['questions','❓ Questions'],['flashcards','🃏 Cards'],['drill','🎯 Drill'],['audio','🔊 Audio']];
- return unitTiles()+`<div class="card"><h2 style="margin:0">${pre(D)} · ${esc(uName(D))}</h2><p class="ph" style="margin:2px 0 8px;font-size:.85rem">${esc(uCode(D))}${uCode(D)?' · ':''}${D.weeks.length} weeks · Exam practice ${D.exam?'ready':'not yet'}</p>
-  <p style="margin:0 0 8px">${weekLine(D)}</p><div class="tabs" style="margin:0">${QL.map(([k,l])=>`<a class="tab" href="#week-${wk}-${k}">${l}</a>`).join('')}<a class="tab" href="#exam">📝 Exam Week</a></div></div>
- ${todayBlocks()}
- <div class="card"><h3 style="margin-top:0">${pre(D)} due dates</h3>${as.map((a,i)=>{const d=pd(a.due_date),n=d?daysTo(d):null;return `<div class="row"><span><b>${esc(a.name)}</b><br><span class="ph" style="font-size:.8rem">${esc(a.due||'')}</span></span><span style="display:flex;gap:6px;align-items:center;flex:none">${dueChip(n)}${a.due_date?`<button class="btn mini" onclick="dueToCal('${D.id}',${i})" aria-label="Add ${esc(a.name)} to my phone calendar">📅</button>`:''}</span></div>`}).join('')||'<p class="ph">No assessments listed yet.</p>'}
- ${as.some(a=>a.due_date)?`<p style="margin:10px 0 0"><button class="btn" onclick="allDueToCal([D])">📅 All due</button> <a class="btn" href="#planner-term">Term planner</a></p>`:''}</div>`}
+ return unitTiles()+fold('unit',`${pre(D)} · ${esc(uName(D))}`,`<p class="ph" style="margin:2px 0 8px;font-size:.85rem">${esc(uCode(D))}${uCode(D)?' · ':''}${D.weeks.length} weeks · Exam practice ${D.exam?'ready':'not yet'}</p>
+  <p style="margin:0 0 8px">${weekLine(D)}</p><div class="tabs" style="margin:0">${QL.map(([k,l])=>`<a class="tab" href="#week-${wk}-${k}">${l}</a>`).join('')}<a class="tab" href="#exam">📝 Exam Week</a></div>`)
+ +todayBlocks()+fold('prog','Progress',progressBody(D),false)+fold('due',`${pre(D)} due dates`,`${as.map((a,i)=>{const d=pd(a.due_date),n=d?daysTo(d):null;return `<div class="row"><span><b>${esc(a.name)}</b><br><span class="ph" style="font-size:.8rem">${esc(a.due||'')}</span></span><span style="display:flex;gap:6px;align-items:center;flex:none">${dueChip(n)}${a.due_date?`<button class="btn mini" onclick="dueToCal('${D.id}',${i})" aria-label="Add ${esc(a.name)} to my phone calendar">📅</button>`:''}</span></div>`}).join('')||'<p class="ph">No assessments listed yet.</p>'}
+ ${as.some(a=>a.due_date)?`<p style="margin:10px 0 0"><button class="btn" onclick="allDueToCal([D])">📅 All due</button> <a class="btn" href="#planner-term">Term planner</a></p>`:''}`)}
 function glossaryAll(){const m=[];D.weeks.forEach(w=>w.glossary.forEach(r=>m.push({t:r[0],d:r[1],w:w.n})));return m.sort((a,b)=>a.t.localeCompare(b.t))}
 function week(n,tab){const w=D.weeks.find(x=>x.n==n);if(!w)return ph('This week');tab=tab||'notes';
  const T=['notes','questions','flashcards','drill','audio','glossary'];
@@ -170,13 +173,27 @@ function week(n,tab){const w=D.weeks.find(x=>x.n==n);if(!w)return ph('This week'
  else if(tab=='audio')h+=w.audio?`<div class="card"><button class="btn pri" onclick="speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById('au').textContent))">▶ Play</button> <button class="btn" onclick="speechSynthesis.cancel()">■ Stop</button><pre id="au" style="white-space:pre-wrap;font:inherit">${esc(w.audio)}</pre></div>`:ph('The audio script');
  else h+=w.glossary.length?`<div class="card"><table>${w.glossary.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table></div>`:ph('The glossary');
  return h}
-function cards(el){const all=el.dataset.w=='all',w=all?{cards:D.weeks.flatMap(x=>x.cards)}:D.weeks.find(x=>x.n==el.dataset.w),drill=el.dataset.mode=='drill';let deck=w.cards.slice();
- if(drill){deck=deck.sort(()=>Math.random()-.5).slice(0,20)}let i=0,show=false,score=0;
- const draw=()=>{if(i>=deck.length){el.innerHTML=`<div class="card"><h3>Done</h3><p>${drill?`Score ${score} / ${deck.length}`:'Deck finished'}</p></div>`;return}
-  const c=deck[i];el.innerHTML=`<p class="ph">Card ${i+1} / ${deck.length}</p><div class="card flash" id="fc">${show?esc(c[1]):esc(c[0])}</div>
+const missMap=u=>ls.get('miss:'+(u||D).id,{}),mk=(wn,f)=>wn+'|'+f;
+function missBump(wn,f,d){const m=missMap(),k=mk(wn,f),v=(m[k]||0)+d;if(v>0)m[k]=v;else delete m[k];ls.set('miss:'+D.id,m)}
+function weakStats(u){const m=missMap(u),by={};let n=0;Object.keys(m).forEach(k=>{const w=+k.split('|')[0];if(u.weeks.some(x=>x.n==w&&x.cards.some(c=>mk(w,c[0])==k))){by[w]=(by[w]||0)+1;n++}});return {n,by}}
+function cards(el){const key=el.dataset.w,all=key=='all'||key=='weak',drill=el.dataset.mode=='drill',M=missMap();
+ let deck=(all?D.weeks:D.weeks.filter(x=>x.n==key)).flatMap(w=>w.cards.map(c=>({wn:w.n,c})));
+ if(key=='weak')deck=deck.filter(x=>M[mk(x.wn,x.c[0])]);
+ if(drill){deck=deck.sort(()=>Math.random()-.5).slice(0,key=='weak'?30:20)}let i=0,show=false,score=0,missed=0;
+ const draw=()=>{if(i>=deck.length){const ws=weakStats(D).n;el.innerHTML=`<div class="card"><h3>Done</h3><p>${drill?`Score ${score} / ${deck.length}`:'Deck finished'}${missed?` · ${missed} missed`:''}</p><p class="ph">${ws?`${ws} weak card${ws>1?'s':''} saved for this unit.`:'No weak cards left.'}</p><p>${ws?'<a class="btn pri" href="#drill-weak">Drill weak</a> ':''}<a class="btn" href="#progress">Progress</a></p></div>`;return}
+  const x=deck[i],c=x.c,mc=M[mk(x.wn,c[0])]||0;el.innerHTML=`<p class="ph">Card ${i+1} / ${deck.length}${all?` · Week ${x.wn}`:''}${mc?' · <span class="chip request">weak</span>':''}</p><div class="card flash" id="fc">${show?esc(c[1]):esc(c[0])}</div>
   <div class="tabs">${show?`<button class="btn pri" id="ok">Got it</button><button class="btn" id="no">Missed</button>`:`<button class="btn pri" id="fl">Flip</button>`}</div>`;
-  if(show){$('#ok').onclick=()=>{score++;i++;show=false;draw()};$('#no').onclick=()=>{i++;show=false;draw()}}else $('#fl').onclick=()=>{show=true;draw()};
+  if(show){$('#ok').onclick=()=>{score++;if(mc){missBump(x.wn,c[0],-1);M[mk(x.wn,c[0])]=mc-1}i++;show=false;draw()};$('#no').onclick=()=>{missed++;missBump(x.wn,c[0],1);M[mk(x.wn,c[0])]=mc+1;i++;show=false;draw()}}else $('#fl').onclick=()=>{show=true;draw()};
   $('#fc').onclick=()=>{show=!show;draw()}};draw()}
+function progressBody(u){const st=studied(u),tot=u.weeks.length||1,ws=weakStats(u),nd=nextDue(u),built=u.weeks.filter(w=>w.notes||w.cards.length).length;
+ const bar=(a,b,t)=>`<span class="bar" title="${t}"><i style="width:${Math.round(a*100/b)}%"></i></span>`;
+ return `<div class="row"><span>Studied <b>${st.length}</b> of ${tot} weeks</span></div>${bar(st.length,tot,'Studied')}
+ <div class="row"><span>Built <b>${built}</b> of ${tot} weeks</span></div>${bar(built,tot,'Built')}
+ <p style="margin:10px 0 4px"><b>Weak spots</b> <span class="ph">${ws.n?ws.n+' card'+(ws.n>1?'s':''):'none yet'}</span></p>
+ ${ws.n?`<div class="wkchips">${Object.keys(ws.by).map(w=>`<a href="#week-${w}-flashcards">Week ${w} · ${ws.by[w]}</a>`).join('')}</div>`:'<p class="ph" style="margin:0 0 4px;font-size:.85rem">Cards you miss in a drill are saved here.</p>'}
+ ${nd?`<p style="margin:8px 0">Next: <b>${esc(nd.a.name.replace(/\s*\(.*$/,''))}</b> ${dueChip(nd.n)}</p>`:''}
+ <p style="margin:8px 0 0">${ws.n?'<a class="btn pri" href="#drill-weak">Drill weak</a> ':''}<a class="btn" href="#weeks">Weeks</a></p>`}
+function progressPage(){return `<h2>Progress</h2>`+ALL.units.map(u=>`<div class="card"><h3 style="margin-top:0">${pre(u)} · ${esc(uName(u))}</h3>${progressBody(u)}${u.id!=D.id?`<p style="margin:8px 0 0"><button class="btn" onclick="setUnit('${u.id}','#progress')">Open unit</button></p>`:''}</div>`).join('')}
 function search(q){q=q.toLowerCase();let r=[];D.weeks.forEach(w=>{[['notes',w.notes],['questions',w.questions]].forEach(([k,v])=>{if(v){const t=v.replace(/<[^>]+>/g,' ');const i=t.toLowerCase().indexOf(q);if(i>=0)r.push(`<p><a href="#week-${w.n}-${k}">Week ${w.n} ${k}</a>: …${esc(t.slice(Math.max(0,i-40),i+90))}…</p>`)}});
  w.cards.forEach(c=>{if((c[0]+c[1]).toLowerCase().includes(q))r.push(`<p><a href="#week-${w.n}-flashcards">Week ${w.n} card</a>: ${esc(c[0])}</p>`)});
  w.glossary.forEach(c=>{if((c[0]+c[1]).toLowerCase().includes(q))r.push(`<p><a href="#glossary">Glossary</a>: <b>${esc(c[0])}</b></p>`)})});
@@ -188,6 +205,7 @@ function docSearch(q){const rows=[];let wait=false,err=false;const u=D.id;
  const v=SI[u];if(v=='load')wait=true;else if(v=='err')err=true;else if(Array.isArray(v)){const lq=q.toLowerCase();v.forEach(([n,k,t])=>{let i=t.toLowerCase().indexOf(lq),c=0;while(i>=0&&c<2&&rows.length<40){rows.push(`<p><a href="#week-${n}-${k}">Week ${n} notes</a>: …${esc(t.slice(Math.max(0,i-50),i+110))}…</p>`);c++;i=t.toLowerCase().indexOf(lq,i+300)}})}
  return {rows,wait,err}}
 function route(){let h=(location.hash||'#home').slice(1);const v=$('#view');let m;
+ if(h=='comms'&&route.last!='comms')CSNAP=new Set(unreadIds());route.last=h;
  {const nv=$('#nav'),st=nv.scrollTop;nv.innerHTML=navHtml();nv.scrollTop=st}
  if(h=='week-now'){const n=nowWeek(D);h='week-'+n;history.replaceState(null,'','#'+h)}
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+h.split('-').slice(0,2).join('-')||a.getAttribute('href')=='#'+h||a.getAttribute('href')=='#'+h.split('-')[0]));
@@ -197,6 +215,8 @@ function route(){let h=(location.hash||'#home').slice(1);const v=$('#view');let 
  else if(h=='home')v.innerHTML=home();
  else if(h=='weeks')v.innerHTML=weeksPage();
  else if(h=='tools')v.innerHTML=toolsPage();
+ else if(h=='progress')v.innerHTML=progressPage();
+ else if(h=='drill-weak'){const ws=weakStats(D).n;v.innerHTML=ws?`<h2>Drill weak · ${pre(D)}</h2><div id="cards" data-w="weak" data-mode="drill"></div>`:`<h2>Weak spots</h2><div class="card"><p class="ph">No weak cards yet. Miss a card in a drill and it shows up here.</p><a class="btn" href="#drill-all">Drill all</a></div>`}
  else if(h=='drill-all'){const nc=D.weeks.reduce((a,w)=>a+w.cards.length,0);v.innerHTML=nc?`<h2>Drill all weeks · ${pre(D)}</h2><div id="cards" data-w="all" data-mode="drill"></div>`:ph('The flashcards')}
  else if(m=h.match(/^week-(\d+)(?:-(\w+))?$/))v.innerHTML=week(m[1],m[2]);
  else if(h=='assess')v.innerHTML=D.assess.length?D.assess.map(a=>`<div class="card"><h3>${esc(a.name)}</h3>${a.html?`<div class="doc">${a.html}</div>`:'<span class=ph>Not built yet.</span>'}</div>`).join(''):home();
@@ -204,7 +224,7 @@ function route(){let h=(location.hash||'#home').slice(1);const v=$('#view');let 
  else if(h=='glossary'){const g=glossaryAll();v.innerHTML=g.length?`<div class="card"><table>${g.map(r=>`<tr><td><b>${esc(r.t)}</b></td><td>${esc(r.d)}</td><td class="ph">W${r.w}</td></tr>`).join('')}</table></div>`:ph('The cumulative glossary')}
  else if(m=h.match(/^planner(?:-(\w+))?$/))v.innerHTML=plannerPage(m[1]);
  else if(h=='calendar')v.innerHTML=calendarPage();
- else if(h=='comms'){v.innerHTML=comms();drawComms()}
+ else if(h=='comms'){v.innerHTML=comms();drawComms();markRead()}
  else if(h=='settings')v.innerHTML=settingsPage();
  else v.innerHTML=home();
  const el=$('#cards');if(el)cards(el);const ex=$('#ex');if(ex){ex.srcdoc=embedExam(D.exam)}
@@ -268,25 +288,28 @@ const MSGS=ALL.comms||[],TYPES=['request','question','status','announcement','re
 const closedIds=()=>{const c=new Set();MSGS.forEach(m=>String(m.closes||'').split(/[\s,]+/).filter(Boolean).forEach(x=>c.add(x.replace(/\.md$/,''))));return c};
 function isOpen(m){return (m.type=='request'||m.type=='question')&&!closedIds().has(m.id)}
 function openReqs(){return MSGS.filter(isOpen)}
-const CF={unit:'all',type:'all',open:false};
+const needReply=()=>MSGS.filter(m=>isOpen(m)&&m.to=='william'),ageD=m=>{const t=new Date(m.date).getTime();return isNaN(t)?0:Math.floor((Date.now()-t)/864e5)};
+const readSet=()=>new Set(ls.get('commsRead',[])),unreadIds=()=>{const r=readSet();return MSGS.filter(m=>!r.has(m.id)&&ageD(m)<=14).map(m=>m.id)};
+let CSNAP=new Set();function markRead(){ls.set('commsRead',MSGS.map(m=>m.id));const nv=$('#nav'),st=nv.scrollTop;nv.innerHTML=navHtml();nv.scrollTop=st;if(typeof setBadges=='function')setBadges()}
+const CF={unit:'all',type:'all',open:false,nw:false,nr:false};
 function who(x){x=String(x||'?');const u=ALL.units.find(u=>u.id==x);return u?pre(u):esc(x[0].toUpperCase()+x.slice(1))}
 function msgBody(t){return esc(t).split(/\n\s*\n/).map(p=>{let o='',txt=[],li=[];const fl=()=>{if(txt.length)o+=`<p>${txt.join('<br>')}</p>`;if(li.length)o+='<ul>'+li.map(x=>`<li>${x}</li>`).join('')+'</ul>';txt=[];li=[]};
  p.split('\n').forEach(l=>{if(/^\s*- /.test(l)){if(txt.length){o+=`<p>${txt.join('<br>')}</p>`;txt=[]}li.push(l.replace(/^\s*- /,''))}else{if(li.length)fl();txt.push(l)}});fl();return o}).join('').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
 function msgDate(m){const d=new Date(m.date);return isNaN(d)?esc(m.date||''):d.toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
-function msgCard(m){const op=isOpen(m),cl=closedIds().has(m.id);return `<div class="card msg ${op?'open':''}" id="m-${esc(m.id)}"><div class="meta"><span class="chip ${esc(m.type||'')}">${esc(m.type||'message')}</span> ${op?'<span class="chip request">open</span>':cl?'<span class="chip done">done</span>':''} <b>${who(m.from)}</b> → ${who(m.to)} · ${msgDate(m)}</div>
+function msgCard(m){const op=isOpen(m),cl=closedIds().has(m.id);return `<div class="card msg ${op?'open':''}" id="m-${esc(m.id)}"><div class="meta"><span class="chip ${esc(m.type||'')}">${esc(m.type||'message')}</span> ${CSNAP.has(m.id)?'<span class="chip done">New</span> ':''}${op?`<span class="chip request">open${ageD(m)>=2?' · waiting '+ageD(m)+' days':''}</span>`:cl?'<span class="chip done">done</span>':''} <b>${who(m.from)}</b> → ${who(m.to)} · ${msgDate(m)}</div>
  <h4>${esc(m.subject||m.id)}</h4><div class="body">${msgBody(m.body||'')}</div>
  <div class="meta">${m.re?`Re: <a href="javascript:showMsg('${esc(m.re)}')">${esc(m.re)}</a> · `:''}${m.closes?`Closes: ${esc(m.closes)} · `:''}<span title="Message id (file name)">${esc(m.id)}</span> · <a href="javascript:compose({re:'${esc(m.id)}',to:'${esc(m.from)}',type:'reply'})">Reply</a>${op?` · <a href="javascript:compose({re:'${esc(m.id)}',closes:'${esc(m.id)}',to:'${esc(m.from)}',type:'reply'})">Close</a>`:''}</div></div>`}
 function comms(){const op=openReqs(),ids=[...new Set(['coordinator','william',...ALL.units.map(u=>u.id),...MSGS.flatMap(m=>[m.from,m.to])].filter(x=>x&&x!='all'))];
  return `<h2>Coordination</h2><div class="card"><p style="margin-top:0">Messages between the unit chats and the coordinator. Each message is one file in <code>comms/</code>; the protocol is in <code>COMMS.md</code> in the repo.</p>
- <p style="margin-bottom:0"><b>${MSGS.length}</b> messages · <b>${op.length}</b> open request${op.length==1?'':'s'} · <button class="btn pri" onclick="compose({})">✎ New</button></p></div><div id="composer"></div>
+ <p style="margin-bottom:0"><b>${MSGS.length}</b> messages · <b>${op.length}</b> open · <b>${needReply().length}</b> need reply · <b>${CSNAP.size}</b> new · <button class="btn pri" onclick="compose({})">✎ New</button></p></div><div id="composer"></div>
  <div class="card"><h3 style="margin-top:0">Open requests</h3>${op.length?op.slice().reverse().map(m=>`<div class="row"><span><span class="chip ${m.type}">${m.type}</span> <b>${who(m.from)}</b> → ${who(m.to)}: <a href="javascript:showMsg('${esc(m.id)}')">${esc(m.subject||m.id)}</a></span><span class="ph" style="font-size:.78rem;white-space:nowrap">${m.date?inDays(daysTo(new Date(new Date(m.date).setHours(0,0,0,0)))).replace('today','new'):''}</span></div>`).join(''):'<p class="ph">Nothing open.</p>'}</div>
  <div class="ctl"><select id="cfu" onchange="CF.unit=this.value;drawComms()"><option value="all">All units</option>${ids.map(x=>`<option value="${esc(x)}" ${CF.unit==x?'selected':''}>${who(x)}</option>`).join('')}</select>
  <div class="tabs" style="margin:0">${['all',...TYPES].map(t=>`<button class="tab ${CF.type==t?'active':''}" onclick="CF.type='${t}';document.querySelectorAll('#cft .tab').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase()=='${t}'));drawComms()">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
- <label style="font-size:.85rem"><input type="checkbox" ${CF.open?'checked':''} onchange="CF.open=this.checked;drawComms()"> Open only</label></div><div id="msgs"></div>`}
+ <label style="font-size:.85rem"><input type="checkbox" ${CF.open?'checked':''} onchange="CF.open=this.checked;drawComms()"> Open</label> <label style="font-size:.85rem"><input type="checkbox" ${CF.nr?'checked':''} onchange="CF.nr=this.checked;drawComms()"> Need reply</label> <label style="font-size:.85rem"><input type="checkbox" ${CF.nw?'checked':''} onchange="CF.nw=this.checked;drawComms()"> New</label></div><div id="msgs"></div>`}
 function drawComms(){const el=$('#msgs');if(!el)return;document.querySelectorAll('.ctl .tab').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase()==CF.type));
- const L=MSGS.filter(m=>(CF.unit=='all'||m.from==CF.unit||m.to==CF.unit||m.to=='all')&&(CF.type=='all'||m.type==CF.type)&&(!CF.open||isOpen(m))).slice().reverse();
+ const L=MSGS.filter(m=>(CF.unit=='all'||m.from==CF.unit||m.to==CF.unit||m.to=='all')&&(CF.type=='all'||m.type==CF.type)&&(!CF.open||isOpen(m))&&(!CF.nr||(isOpen(m)&&m.to=='william'))&&(!CF.nw||CSNAP.has(m.id))).slice().reverse();
  el.innerHTML=L.length?L.map(msgCard).join(''):'<div class="card ph">No messages match these filters.</div>'}
-function showMsg(id){CF.unit='all';CF.type='all';CF.open=false;if(location.hash!='#comms'){location.hash='#comms';setTimeout(()=>showMsg(id),50);return}route();const e=document.getElementById('m-'+id);if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.style.outline='2px solid var(--accent)'}}
+function showMsg(id){CF.unit='all';CF.type='all';CF.open=false;CF.nr=false;CF.nw=false;if(location.hash!='#comms'){location.hash='#comms';setTimeout(()=>showMsg(id),50);return}route();const e=document.getElementById('m-'+id);if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.style.outline='2px solid var(--accent)'}}
 function compose(o){if(location.hash!='#comms'){location.hash='#comms';setTimeout(()=>compose(o),50);return}const el=$('#composer');if(!el)return;
  const ids=['coordinator','william',...ALL.units.map(u=>u.id)],sel=(id,opts,v)=>`<select id="${id}" oninput="composeOut()">${opts.map(x=>`<option value="${esc(x)}" ${x==v?'selected':''}>${x?esc(x):'(none)'}</option>`).join('')}</select>`;
  el.innerHTML=`<div class="card"><h3 style="margin-top:0">New message</h3><div class="grid2"><div><label>From</label>${sel('cf-from',ids,o.from||'william')}</div><div><label>To</label>${sel('cf-to',[...ids,'all'],o.to||'coordinator')}</div>
@@ -382,8 +405,8 @@ function todayBlocks(){const t0=today(),days=[0,1].map(i=>ymd(addD(t0,i))),all=b
  const ord=x=>x.k=='g'&&x.e.all?0:x.k=='g'?1+(x.e.k||0)/2000:x.k=='block'?1+(+x.b.start.slice(0,2)*60+ +x.b.start.slice(3))/2000:0.5;
  const sec=days.map((s,i)=>{const di=dayInfo(s),it=di.items.filter(x=>['block','g','due','hol'].includes(x.k)).sort((a,b)=>ord(a)-ord(b));if(i==1&&!it.length)return '';
   return `<h4 style="margin:${i?'12px':'4px'} 0 2px">${i?'Tomorrow':'Today'} <span class="ph" style="font-weight:400;font-size:.8rem">${fmtD(pd(s))}</span></h4>${it.map(x=>row(x,s)).join('')||`<p class="ph" style="margin:2px 0">${all.length&&di.kind=='teach'?'No study block today.':di.kind=='brk'?'Mid-term break.':'Nothing planned.'}</p>`}`}).join('');
- if(!all.length&&!g&&!days.some(s=>dayInfo(s).items.length))return `<div class="card"><h3 style="margin-top:0">Today</h3><p class="ph" style="margin:0">Set regular study times, or add your calendar in Settings, and your day shows here. <a href="#planner-blocks">Study blocks</a> · <a href="#settings">Settings</a></p></div>`;
- return staleCard()+`<div class="card"><h3 style="margin-top:0">Today${g?' <span class="chip done">Events</span>':''}</h3>${sec}<p style="margin:10px 0 0"><a class="btn mini" href="#planner-blocks">Study blocks</a> <a class="btn mini" href="#calendar">Calendar</a>${!g?' <a class="btn mini" href="#settings">Add calendar</a>':''}</p></div>`}
+ if(!all.length&&!g&&!days.some(s=>dayInfo(s).items.length))return fold('today','Today',`<p class="ph" style="margin:0">Set regular study times, or add your calendar in Settings, and your day shows here. <a href="#planner-blocks">Study blocks</a> · <a href="#settings">Settings</a></p>`);
+ return staleCard()+fold('today',`Today${g?' <span class="chip done">Events</span>':''}`,`${sec}<p style="margin:10px 0 0"><a class="btn mini" href="#planner-blocks">Study blocks</a> <a class="btn mini" href="#calendar">Calendar</a>${!g?' <a class="btn mini" href="#settings">Add calendar</a>':''}</p>`)}
 function addBlock(){const g=i=>$('#'+i).value;if(!/^\d{2}:\d{2}$/.test(g('bk-start'))){toast('Pick a start time.');return}
  const b={id:Date.now().toString(36),day:+g('bk-day'),start:g('bk-start'),mins:+g('bk-mins'),unit:g('bk-unit'),note:g('bk-note').trim().slice(0,60)};ls.set('blocks',[...ls.get('blocks',[]),b]);route.keep=true;route();toast('Study block added')}
 function delBlock(id){ls.set('blocks',ls.get('blocks',[]).filter(b=>b.id!=id));route.keep=true;route()}
@@ -519,7 +542,7 @@ function weekHeader(w){const i=D.weeks.findIndex(x=>x.n==w.n),pv=D.weeks[i-1],nx
  <h2 style="margin:6px 0">Week ${w.n} | ${esc(w.topic)}</h2><p class="ph" style="margin:0 0 8px;font-size:.82rem">${w.dates?fmtS(w.dates)+' – '+fmtS(ymd(addD(pd(w.dates),6)))+' · ':''}${s.have} of ${s.tot} parts ready · <label style="cursor:pointer"><input type="checkbox" ${s.st?'checked':''} onchange="toggleStudiedHere(${w.n})"> Studied</label></p>`}
 function toolsPage(){const t=(h,ic,b,sm)=>`<a class="ttile" href="${h}"><span class="ic">${ic}</span><b>${b}</b><small>${sm}</small></a>`,oc=openReqs().length;
  const cards=D.weeks.reduce((a,w)=>a+w.cards.length,0),gl=glossaryAll().length;
- return `<h2>Tools</h2><div class="sx-grp">Study</div><div class="tgrid">${t('#weeks','🗂','Weeks',`${D.weeks.length} weeks, status and quick links`)}${t('#drill-all','🎯','Drill all',cards?cards+' cards mixed':'No cards yet')}${t('#glossary','📚','Glossary',gl?gl+' terms':'No terms yet')}${t('#assess','📋','Assessments',(D.cfg.assessments||[]).length+' items')}${t('#exam','📝','Exam Week',D.exam?'Past-paper practice':'Not built yet')}</div>
+ return `<h2>Tools</h2><div class="sx-grp">Study</div><div class="tgrid">${t('#weeks','🗂','Weeks',`${D.weeks.length} weeks, status and quick links`)}${t('#drill-all','🎯','Drill all',cards?cards+' cards mixed':'No cards yet')}${t('#progress','📈','Progress','Studied weeks and weak spots')}${t('#drill-weak','🎯','Weak spots',weakStats(D).n?weakStats(D).n+' cards to retry':'None yet')}${t('#glossary','📚','Glossary',gl?gl+' terms':'No terms yet')}${t('#assess','📋','Assessments',(D.cfg.assessments||[]).length+' items')}${t('#exam','📝','Exam Week',D.exam?'Past-paper practice':'Not built yet')}</div>
  <div class="sx-grp">Plan</div><div class="tgrid">${t('#planner','✅','Planner','Countdowns and week progress')}${t('#planner-term','🧭','Term planner','All units by teaching week')}${t('#planner-blocks','⏰','Study blocks','Weekly study times')}${t('#calendar','📅','Calendar',(CAL.year||'')+' term dates and due dates')}</div>
  <div class="sx-grp">Chats and app</div><div class="tgrid">${t('#comms','💬','Coordination',oc?oc+' open request'+(oc>1?'s':''):'Messages between chats')}${t('#settings','⚙️','Settings','Theme, text size, backup, updates')}</div>`}
 function fsSet(v){try{localStorage.setItem('fs',v)}catch(e){}document.documentElement.style.setProperty('--fs',v);route.keep=true;if(location.hash=='#settings')route()}

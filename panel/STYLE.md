@@ -14,3 +14,8 @@ v1.5 shell: sidebar groups are Unit tiles, Study (Home, All weeks, Assessments, 
 Button labels are one or two words (icon + word); longer explanations go in the small grey text under a row or in a tooltip. Google Calendar (Settings > Google Calendar): optional, browser-only sign-in with Google Identity Services; the client ID is public and set by the user (stored in localStorage key `gcid`); the access token (`gtoken`) is never included in backups; scope is only calendar.events (read and add events on the primary calendar). Without a client ID the .ics "Add to calendar" buttons keep working.
 
 Calendar events (Settings > Calendar events): read-only events from a private iCal link or an imported .ics file, parsed in the browser (recurring events, exceptions, time zones). No Google account setup. The browser usually cannot fetch Google's secret iCal link (no CORS), so the file import is the reliable route. The link and file stay in localStorage (`icalUrl`, `icalData`) and are excluded from backups. Google sign-in (add events through the API) is kept under Settings > Advanced.
+
+## v1.7.1 notes
+- Home sections are `fold(id,title,body,def)` details cards; open/closed state in localStorage `sec`.
+- Weak spots: `miss:<unit>` maps `week|front` to a miss count (Missed +1, Got it -1). `#drill-weak`, `#progress`.
+- Coordination badge: red = open requests/questions addressed to william; accent = unread (`commsRead`, last 14 days). "New" chips use a snapshot taken when the page is opened.
