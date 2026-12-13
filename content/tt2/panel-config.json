@@ -2,7 +2,7 @@
   "app_name": "StudyToday",
   "version": "1.0.0",
   "unit": "Transfusion and Transplantation Medicine 2",
-  "prefix": "IP1",
+  "prefix": "TT2",
   "weeks": [
     {"n": 1, "topic": "Introduction"}, {"n": 2, "topic": "Management"}, {"n": 3, "topic": "Quality"},
     {"n": 4, "topic": "Research"}, {"n": 5, "topic": "Donors"}, {"n": 6, "topic": "HDFN"},
