@@ -114,3 +114,28 @@ out = tpl.replace("/*__DATA__*/null", blob).replace("__VERSION__", data["version
          .replace("__BUILD__", build).replace("__TITLE__", "StudyToday")
 open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(out)
 print("built index.html", len(out), "bytes;", len(units), "unit(s)")
+
+# Search index for week documents that load from separate files (e.g. week-N/doc.html shown in an iframe):
+# search/<unit>.json = [[week, "notes", plain text], ...]. The app fetches it on the first search only,
+# so index.html stays small.  Images and scripts are dropped; only the text is kept.
+def plain(h):
+    h = re.sub(r"<(script|style|svg)[^>]*>.*?</\1>", " ", h, flags=re.S | re.I)
+    h = re.sub(r"<[^>]+>", " ", h)
+    h = h.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&#39;", "'").replace("&quot;", '"')
+    return re.sub(r"\s+", " ", h).strip()
+os.makedirs(os.path.join(ROOT, "search"), exist_ok=True)
+for u in units:
+    rows = []
+    for w in u["cfg"].get("weeks", []):
+        for fn in sorted(glob.glob(os.path.join(CONTENT, u["id"], "week-%d" % w["n"], "*.html"))):
+            if os.path.basename(fn) in ("notes.html", "questions.html"):
+                continue
+            t = plain(rd(fn) or "")
+            if t:
+                rows.append([w["n"], "notes", t])
+    path = os.path.join(ROOT, "search", u["id"] + ".json")
+    if rows:
+        open(path, "w", encoding="utf-8").write(json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
+    elif os.path.exists(path):
+        os.remove(path)
+
