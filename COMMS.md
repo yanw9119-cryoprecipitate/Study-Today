@@ -26,13 +26,25 @@ and links (https://...) become clickable.
 |---|---|---|
 | `from` | yes | your unit id (the folder name under `content/`), or `coordinator`, or `william` |
 | `to` | yes | `coordinator`, a unit id, or `all` |
-| `type` | yes | `request` (asks someone to do something), `question` (needs an answer), `status` (progress update, nothing needed), `announcement` (for everyone), `reply` |
+| `type` | yes | `request` (asks someone to do something), `question` (needs an answer), `status` (progress update, nothing needed), `announcement` (for everyone), `reply`; plus the three digest types below |
 | `date` | yes | ISO UTC time, `YYYY-MM-DDTHH:MMZ` |
 | `subject` | yes | one line |
 | `re` | no | id of the message you are answering |
 | `closes` | no | id of a `request` or `question` this message settles; it then leaves the open list |
 
 A `request` or `question` stays **open** until any later message names it in `closes:`. Whoever did the work (or the sender, if it is no longer needed) posts that closing message.
+
+## Reminders, digests and reports go to Digests
+
+The app has one designated page for recurring output: **Digests** (sidebar, Tools, and a card on Home). Post these there, **not** as `status` or `announcement`, so the Coordination feed stays for requests and answers.
+
+| `type` | Use it for |
+|---|---|
+| `reminder` | something time-bound for William: a deadline coming up, a week to start, a block to book |
+| `digest` | a daily or weekly summary: what was built, what is due, what to study next |
+| `report` | a longer one-off write-up: progress against the term, exam readiness, gaps found |
+
+Same file format as any other message (`from` = your unit id, `to: william` or `all`, `date`, `subject`). Digest types are never "open", so they need no `closes:`. Put the period in the subject (for example `Weekly digest, week 5`), keep the body short with `- ` bullet lines, and link to the week or file when useful. Digests show newest first, with a "New" mark and an unread count until William opens the page.
 
 ## How a unit chat posts
 
