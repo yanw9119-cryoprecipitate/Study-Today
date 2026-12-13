@@ -4,14 +4,14 @@
   "unit": "Transfusion and Transplantation Medicine 2",
   "prefix": "TT2",
   "weeks": [
-    {"n": 1, "topic": "Introduction"}, {"n": 2, "topic": "Management"}, {"n": 3, "topic": "Quality"},
-    {"n": 4, "topic": "Research"}, {"n": 5, "topic": "Donors"}, {"n": 6, "topic": "HDFN"},
-    {"n": 7, "topic": "Transplantation"}, {"n": 8, "topic": "Rejection"}, {"n": 9, "topic": "Transplant-Research"},
-    {"n": 10, "topic": "Alloantibodies"}, {"n": 11, "topic": "Autoantibodies"}, {"n": 12, "topic": "Revision"}
+    {"n": 1, "dates": "2027-03-08", "topic": "Introduction"}, {"n": 2, "dates": "2027-03-15", "topic": "Management"}, {"n": 3, "dates": "2027-03-22", "topic": "Quality"},
+    {"n": 4, "dates": "2027-03-29", "topic": "Research"}, {"n": 5, "dates": "2027-04-05", "topic": "Donors"}, {"n": 6, "dates": "2027-04-12", "topic": "HDFN"},
+    {"n": 7, "dates": "2027-04-26", "topic": "Transplantation"}, {"n": 8, "dates": "2027-05-03", "topic": "Rejection"}, {"n": 9, "dates": "2027-05-10", "topic": "Transplant-Research"},
+    {"n": 10, "dates": "2027-05-17", "topic": "Alloantibodies"}, {"n": 11, "dates": "2027-05-24", "topic": "Autoantibodies"}, {"n": 12, "dates": "2027-05-31", "topic": "Revision"}
   ],
   "assessments": [
-    {"name": "A1 Literature Review (20%)", "due": "Week 7 Monday 5 pm"},
-    {"name": "A2 Group Case Study (30%)", "due": "Part A Week 11 Thursday; Part B Week 11 Friday 9 am; Part C Week 11 Friday"},
+    {"name": "A1 Literature Review (20%)", "due": "Week 7 Monday 5:00 pm AEST", "due_date": "2027-04-26"},
+    {"name": "A2 Group Case Study (30%)", "due": "Part A Week 11 Thursday 11:59 pm; Part B Week 11 Friday 9:00 am; Part C Week 11 Friday 11:59 pm", "due_date": "2027-05-27"},
     {"name": "Final Exam (50%)", "due": "Exam Week, 180 minutes, closed book"}
   ]
 }
