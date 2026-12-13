@@ -90,7 +90,7 @@ nav a.wchip{padding:0;display:flex}.wchip.soon{color:var(--muted);font-weight:50
 .sx{background:var(--card);border:1px solid var(--card-border);border-radius:12px;overflow:hidden;margin-bottom:6px}
 .sx-row{display:flex;gap:10px;align-items:center;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--card-border);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;text-decoration:none}
 .sx-row:first-child{border-top:0}.sx-row .ic{width:26px;text-align:center;font-size:1.1rem;flex:none}.sx-row .rt{flex:1;min-width:0}.sx-row b{display:block;font-size:.95rem}.sx-row small{display:block;color:var(--muted);font-size:.78rem}
-.sx-row.danger b{color:var(--bad)}.sx-row li b,.sx-row summary,.sx-row p b{display:inline;font-size:inherit}.sx-row code{word-break:break-all}.sx-row{flex-wrap:wrap}.sx-row .rt{min-width:140px}.sx-row .seg{display:flex;gap:4px;flex-wrap:wrap;margin-left:36px}.sx-row .seg .btn{padding:6px 10px}
+.sx-row.danger b{color:var(--bad)}.adv{margin:10px 0 6px}.adv>summary{cursor:pointer;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:4px}.sx-row li b,.sx-row summary,.sx-row p b{display:inline;font-size:inherit}.sx-row code{word-break:break-all}.sx-row{flex-wrap:wrap}.sx-row .rt{min-width:140px}.sx-row .seg{display:flex;gap:4px;flex-wrap:wrap;margin-left:36px}.sx-row .seg .btn{padding:6px 10px}
 .tp{border-collapse:collapse;min-width:1100px}.tp th,.tp td{border:1px solid var(--card-border);padding:5px;vertical-align:top;font-size:.76rem;text-align:left}
 .tp th{background:color-mix(in srgb,var(--accent) 10%,var(--card));font-size:.72rem;white-space:pre-line;text-align:center}.tp td.u{font-weight:700;min-width:110px}.tp td.brk,.tp th.brk{background:color-mix(in srgb,#d9a400 14%,var(--card));min-width:34px;text-align:center}
 .tp td.ex,.tp th.ex{background:color-mix(in srgb,var(--bad) 8%,var(--card));min-width:120px}.tp td.now,.tp th.now{outline:2px solid var(--accent);outline-offset:-2px}
@@ -370,14 +370,14 @@ const blocks=()=>ls.get('blocks',[]).slice().sort((a,b)=>a.day-b.day||a.start.lo
 const unitOf=id=>ALL.units.find(u=>u.id==id);
 const endT=b=>{const[h,m]=b.start.split(':').map(Number),t=h*60+m+(+b.mins);return `${p2(Math.floor(t/60)%24)}:${p2(t%60)}`};
 function blockLabel(b,s){const u=unitOf(b.unit);let w=u&&s?unitWeekOn(u,s):null;return `${b.start}–${endT(b)} · ${u?`<b>${pre(u)}</b>`:'Any unit'}${w?` · <a href="javascript:goUnit('${u.id}','#week-${w.n}')">Week ${w.n} ${esc(w.topic)}</a>`:''}${b.note?` · ${esc(b.note)}`:''}`}
-function todayBlocks(){const t0=today(),days=[0,1].map(i=>ymd(addD(t0,i))),all=blocks(),g=gOn();
- if(g)gLoadFor(days[0],days[1],'#home');
+function todayBlocks(){const t0=today(),days=[0,1].map(i=>ymd(addD(t0,i))),all=blocks(),g=evOn();
+ if(gOn())gLoadFor(days[0],days[1],'#home');
  const row=(x,s)=>x.k=='block'?`<div class="row"><span>📚 ${blockLabel(x.b,s)}</span></div>`:x.k=='g'?`<div class="row"><span>🗓 <span class="ph">${x.e.all?'All day':esc(x.e.t)}</span> · <b>${esc(x.e.sum)}</b>${x.e.loc?` <span class="ph">· ${esc(x.e.loc)}</span>`:''}</span></div>`:x.k=='due'?`<div class="row"><span>📝 <b>Due:</b> ${x.t}</span></div>`:x.k=='hol'?`<div class="row"><span>🏖 ${esc(x.t)}</span></div>`:'';
  const ord=x=>x.k=='g'&&x.e.all?0:x.k=='g'?1+(x.e.k||0)/2000:x.k=='block'?1+(+x.b.start.slice(0,2)*60+ +x.b.start.slice(3))/2000:0.5;
  const sec=days.map((s,i)=>{const di=dayInfo(s),it=di.items.filter(x=>['block','g','due','hol'].includes(x.k)).sort((a,b)=>ord(a)-ord(b));if(i==1&&!it.length)return '';
   return `<h4 style="margin:${i?'12px':'4px'} 0 2px">${i?'Tomorrow':'Today'} <span class="ph" style="font-weight:400;font-size:.8rem">${fmtD(pd(s))}</span></h4>${it.map(x=>row(x,s)).join('')||`<p class="ph" style="margin:2px 0">${all.length&&di.kind=='teach'?'No study block today.':di.kind=='brk'?'Mid-term break.':'Nothing planned.'}</p>`}`}).join('');
- if(!all.length&&!g&&!days.some(s=>dayInfo(s).items.length))return `<div class="card"><h3 style="margin-top:0">Today</h3><p class="ph" style="margin:0">Set regular study times, or connect Google Calendar, and your day shows here. <a href="#planner-blocks">Study blocks</a> · <a href="#settings">Settings</a></p></div>`;
- return `<div class="card"><h3 style="margin-top:0">Today${g?' <span class="chip done">Google</span>':''}</h3>${sec}<p style="margin:10px 0 0"><a class="btn mini" href="#planner-blocks">Study blocks</a> <a class="btn mini" href="#calendar">Calendar</a>${!g&&gSet()?' <a class="btn mini" href="#settings">Connect</a>':''}</p></div>`}
+ if(!all.length&&!g&&!days.some(s=>dayInfo(s).items.length))return `<div class="card"><h3 style="margin-top:0">Today</h3><p class="ph" style="margin:0">Set regular study times, or add your calendar in Settings, and your day shows here. <a href="#planner-blocks">Study blocks</a> · <a href="#settings">Settings</a></p></div>`;
+ return `<div class="card"><h3 style="margin-top:0">Today${g?' <span class="chip done">Events</span>':''}</h3>${sec}<p style="margin:10px 0 0"><a class="btn mini" href="#planner-blocks">Study blocks</a> <a class="btn mini" href="#calendar">Calendar</a>${!g?' <a class="btn mini" href="#settings">Add calendar</a>':''}</p></div>`}
 function addBlock(){const g=i=>$('#'+i).value;if(!/^\d{2}:\d{2}$/.test(g('bk-start'))){toast('Pick a start time.');return}
  const b={id:Date.now().toString(36),day:+g('bk-day'),start:g('bk-start'),mins:+g('bk-mins'),unit:g('bk-unit'),note:g('bk-note').trim().slice(0,60)};ls.set('blocks',[...ls.get('blocks',[]),b]);route.keep=true;route();toast('Study block added')}
 function delBlock(id){ls.set('blocks',ls.get('blocks',[]).filter(b=>b.id!=id));route.keep=true;route()}
@@ -443,7 +443,7 @@ function calendarPage(){const base=CM||calStart(),y=base.getFullYear(),mo=base.g
  if(gOn())gLoadFor(ymd(start),ymd(addD(start,41)),'#calendar');
  let h=`<h2>Calendar</h2>${GC.err&&gSet()?`<div class="card" style="border-left:4px solid var(--bad)">Google Calendar: ${esc(GC.err)} <a href="#settings">Settings</a></div>`:''}${gSet()&&!gOn()&&ls.get('gwas',false)?`<div class="card">Google sign-in expired. <button class="btn pri" onclick="gConnect()">Reconnect</button></div>`:''}<div class="card"><div class="cal-top"><button class="btn" onclick="calMove(-1)" aria-label="Previous month">‹</button><h3>${first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h3><span><button class="btn mini" onclick="calMove(0)">Today</button> <button class="btn" onclick="calMove(1)" aria-label="Next month">›</button></span></div>
  <div class="cal-grid">${DOW.map(d=>`<div class="cal-dow">${d}</div>`).join('')}${cells}</div>
- <div class="key"><span><i style="background:color-mix(in srgb,var(--accent) 7%,var(--card))"></i>Teaching</span><span><i style="background:color-mix(in srgb,#d9a400 18%,var(--card))"></i>Mid-term break</span><span><i style="background:color-mix(in srgb,var(--bad) 16%,var(--card))"></i>Exams</span><span><i style="background:var(--bg)"></i>Vacation</span><span>📝 due</span><span>🎓 key date</span><span>📚 study block</span><span>🗓 Google event</span><span>🏖 public holiday</span></div></div>`;
+ <div class="key"><span><i style="background:color-mix(in srgb,var(--accent) 7%,var(--card))"></i>Teaching</span><span><i style="background:color-mix(in srgb,#d9a400 18%,var(--card))"></i>Mid-term break</span><span><i style="background:color-mix(in srgb,var(--bad) 16%,var(--card))"></i>Exams</span><span><i style="background:var(--bg)"></i>Vacation</span><span>📝 due</span><span>🎓 key date</span><span>📚 study block</span><span>🗓 calendar event</span><span>🏖 public holiday</span></div></div>`;
  if(sel){const d=pd(sel.s);h+=`<div class="card"><h3 style="margin-top:0">${fmtD(d)}</h3><p class="ph" style="margin:0 0 6px;font-size:.85rem">${sel.term?esc(sel.term.name)+' · ':''}${sel.kind=='teach'?`Week ${sel.week||'?'}`:sel.kind=='brk'?'Mid-term break':sel.kind=='exam'?'Exam period':sel.kind=='vac'?'University vacation':sel.kind=='closed'?'University closed':'Outside term'}</p>
   ${ALL.units.map(u=>{const w=unitWeekOn(u,sel.s);return w?`<div class="row"><span><b>${pre(u)}</b> · <a href="javascript:goUnit('${u.id}','#week-${w.n}')">Week ${w.n} ${esc(w.topic)}</a></span></div>`:''}).join('')}
   ${sel.items.map(x=>`<div class="row"><span>${x.k=='due'?`📝 <b>Due:</b> ${x.t}<br><span class="ph" style="font-size:.8rem">${esc(x.a.due||'')}</span>`:x.k=='block'?`📚 ${blockLabel(x.b,sel.s)}`:x.k=='g'?`🗓 ${x.e.all?'All day':esc(x.e.t)} · <b>${esc(x.e.sum)}</b>${x.e.loc?` <span class="ph">· ${esc(x.e.loc)}</span>`:''}${x.e.link?` <a href="${esc(x.e.link)}" target="_blank" rel="noopener">open</a>`:''}`:x.k=='hol'?`🏖 ${esc(x.t)}`:`🎓 ${esc(x.t)}`}</span>${x.k=='due'?`<span style="display:flex;gap:4px;flex:none"><button class="btn mini" onclick="dueToCal('${x.u.id}',${x.i})" title="Phone calendar file">📅</button>${gOn()?`<button class="btn mini" onclick="gDueAdd('${x.u.id}',${x.i})" title="Add to Google Calendar">＋G</button>`:''}</span>`:''}</div>`).join('')||(ALL.units.some(u=>unitWeekOn(u,sel.s))?'':'<p class="ph">Nothing on this day.</p>')}</div>`}
@@ -459,7 +459,7 @@ function academicCalendar(){const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr
   <p class="ph" style="font-size:.78rem">${esc(CAL.holidays_note||'')}<br>${msgBody(CAL.note||'')}Sources: ${msgBody((CAL.source||'')+'; '+(CAL.holidays_source||''))}</p></div>`}
 
 /* ---------- Settings: grouped list with backup and restore of progress ---------- */
-function lsAll(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k=='gtoken'||k=='gwas')continue;o[k]=localStorage.getItem(k)}}catch(e){}return o}
+function lsAll(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(['gtoken','gwas','icalData','icalUrl','icalAt','icalMode'].includes(k))continue;o[k]=localStorage.getItem(k)}}catch(e){}return o}
 function backupText(){return JSON.stringify({app:'StudyToday',version:APP_VERSION,saved:new Date().toISOString(),data:lsAll()},null,1)}
 function doBackup(share){const txt=backupText(),name=`studytoday-backup-${ymd(new Date())}.json`;ls.set('lastBackup',new Date().toISOString());
  const f=typeof File=='function'?new File([txt],name,{type:'application/json'}):null;
@@ -468,7 +468,7 @@ function copyBackup(){const t=backupText();(navigator.clipboard?navigator.clipbo
 let RS=null;
 function readRestore(txt){try{const o=JSON.parse(txt);if(o.app!='StudyToday'||!o.data||typeof o.data!='object')throw 0;RS=o;route.keep=true;route();$('#rs-prev')&&$('#rs-prev').scrollIntoView({block:'center'})}catch(e){toast('That is not a StudyToday backup.')}}
 function pickRestore(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>readRestore(r.result);r.readAsText(f)}
-function applyRestore(){if(!RS)return;try{const keep=['gtoken','gwas'].map(k=>[k,localStorage.getItem(k)]);localStorage.clear();Object.entries(RS.data).forEach(([k,v])=>localStorage.setItem(k,v));keep.forEach(([k,v])=>{if(v!=null)localStorage.setItem(k,v)})}catch(e){toast('Restore failed: '+e.message);return}RS=null;toast('Progress restored');setTimeout(()=>location.reload(),700)}
+function applyRestore(){if(!RS)return;try{const keep=['gtoken','gwas','icalData','icalUrl','icalAt','icalMode'].map(k=>[k,localStorage.getItem(k)]);localStorage.clear();Object.entries(RS.data).forEach(([k,v])=>localStorage.setItem(k,v));keep.forEach(([k,v])=>{if(v!=null)localStorage.setItem(k,v)})}catch(e){toast('Restore failed: '+e.message);return}RS=null;toast('Progress restored');setTimeout(()=>location.reload(),700)}
 let RESET=0;function resetAll(){if(Date.now()-RESET>4000){RESET=Date.now();toast('Tap again within 4 seconds to erase progress on this device');return}const keep=themePref();try{localStorage.clear();localStorage.setItem('theme',keep)}catch(e){}toast('Progress erased');setTimeout(()=>location.reload(),700)}
 function settingsPage(){const cur=themePref(),st=ALL.units.reduce((a,u)=>a+studied(u).length,0),bl=ls.get('blocks',[]).length,lb=ls.get('lastBackup',null),n=Object.keys(lsAll()).length;
  const row=(ic,b,sm,act,cls)=>`<button type="button" class="sx-row ${cls||''}" onclick="${act}"><span class="ic">${ic}</span><span class="rt"><b>${b}</b><small>${sm}</small></span></button>`;
@@ -484,7 +484,8 @@ function settingsPage(){const cur=themePref(),st=ALL.units.reduce((a,u)=>a+studi
   <div class="sx-row" style="cursor:default;display:block"><small class="ph">Or paste backup text and tap Check:</small><textarea id="rs-text" style="min-height:60px;margin-top:4px" placeholder='{"app":"StudyToday", ...}'></textarea><button class="btn" onclick="readRestore($('#rs-text').value)">Check</button></div>
   ${RS?`<div class="sx-row" id="rs-prev" style="display:block;background:color-mix(in srgb,var(--accent) 8%,var(--card))"><b>Backup from ${fmtD(new Date(RS.saved))}</b><small class="ph">StudyToday v${esc(RS.version||'?')} · ${Object.keys(RS.data).length} saved items · ${Object.keys(RS.data).filter(k=>k.startsWith('studied:')).map(k=>{try{return JSON.parse(RS.data[k]).length}catch(e){return 0}}).reduce((a,b)=>a+b,0)} studied weeks</small><p style="margin:8px 0 0"><button class="btn pri" onclick="applyRestore()">Restore</button> <button class="btn" onclick="RS=null;route.keep=true;route()">Cancel</button></p></div>`:''}
   ${row('🗑️','Erase','Clears ticks, study blocks and saved answers (tap twice)','resetAll()','danger')}</div>
-${gSettings()}
+${icSettings()}
+ ${gAdvanced()}
  <div class="sx-grp">Calendar</div><div class="sx">
   ${row('📅','Due dates','With reminders a week, a day and 3 hours before','allDueToCal()')}
   ${row('🎓','Key dates','Week 1, census, mid-term break and exam periods','keyDatesToCal()')}
@@ -544,7 +545,7 @@ async function gRange(s0,s1){if(!gOn())return false;const key=s0+'|'+s1;if(GC.ha
   for(let d=pd(s0);d<=pd(s1);d=addD(d,1))GC.ev[ymd(d)]=[];all.forEach(e=>gNorm(e).forEach(x=>{(GC.ev[x.s]=GC.ev[x.s]||[]).push(x)}));
   Object.values(GC.ev).forEach(l=>l.sort((a,b)=>(b.all-a.all)||(a.k-b.k)));GC.err='';return true}
  catch(e){GC.have.delete(key);GC.err=e.message;toast(e.message);return false}}
-const gDay=s=>GC.ev[s]||[];
+const gDay=s=>(GC.ev[s]||[]).concat(IC.ev[s]||[]);
 function gRefresh(){GC.ev={};GC.have=new Set();route.keep=true;route()}
 function gLoadFor(s0,s1,hash){gRange(s0,s1).then(ch=>{if(ch&&location.hash==hash){route.keep=true;route()}})}
 /* build events for Google (a fixed id makes "Add" safe to repeat: a second add says already there) */
@@ -565,10 +566,11 @@ async function gAdd(evs,label){if(!evs.length){toast('Nothing with a date to add
 const gDueAdd=(uid,i)=>{const u=ALL.units.find(x=>x.id==uid);gAdd([gDueEv(u,u.cfg.assessments[i])].filter(Boolean),'due date')};
 const gAllDue=units=>{const ev=[];(units||ALL.units).forEach(u=>(u.cfg.assessments||[]).forEach(a=>{const e=gDueEv(u,a);if(e)ev.push(e)}));return gAdd(ev,'due dates')};
 function gCalButtons(){return gOn()?`<p style="margin:10px 0 4px"><b>Google Calendar</b> <span class="chip done">connected</span></p><button class="btn pri" onclick="gAllDue()">＋ Due dates</button> <button class="btn" onclick="gAdd(gKeyEvs(),'key dates')">＋ Key dates</button> <button class="btn" onclick="gAdd(gBlockEvs(),'study blocks')">＋ Study blocks</button> <button class="btn" onclick="gRefresh()">↻ Refresh</button>`
- :`<p style="margin:10px 0 0;font-size:.88rem">See and add your Google Calendar events here: <a href="#settings">connect Google Calendar in Settings</a>${gSet()?'':' (needs a free client ID, steps are there)'}.</p>`}
+ :`<p style="margin:10px 0 0;font-size:.88rem">${icalOn()?'':'To see your own calendar events here, '}<a href="#settings">${icalOn()?'Calendar events settings':'add your calendar in Settings'}</a>. The 📅 buttons above add to your phone's calendar app.</p>`}
+function gAdvanced(){return `<details class="adv"><summary>Advanced</summary><p class="ph" style="font-size:.8rem;margin:4px 4px 0">Optional: sign in with Google to also <b>add</b> events straight into Google Calendar. Needs your own free Google client ID, so most people can skip this.</p>${gSettings()}</details>`}
 function gSettings(){const st=gStatus(),on=gOn(),origin=location.origin&&location.origin!='null'?location.origin:'https://yanw9119-cryoprecipitate.github.io';
- return `<div class="sx-grp">Google Calendar</div><div class="sx">
-  <div class="sx-row" style="cursor:default"><span class="ic">🗓</span><span class="rt"><b>Google Calendar <span class="chip ${on?'done':''}">${st}</span></b><small>Shows your Google events on the Calendar and Today, and adds due dates and study blocks to it. Read and add events only. The sign-in stays on this device and is not part of backups.</small></span></div>
+ return `<div class="sx" style="margin-top:10px">
+  <div class="sx-row" style="cursor:default"><span class="ic">🔑</span><span class="rt"><b>Google sign-in <span class="chip ${on?'done':''}">${st}</span></b><small>Shows your Google events on the Calendar and Today, and adds due dates and study blocks to it. Read and add events only. The sign-in stays on this device and is not part of backups.</small></span></div>
   <div class="sx-row" style="cursor:default;display:block"><small class="ph">Your Google client ID (free, public, no password):</small><input type="text" id="g-cid" value="${esc(GC.cid)}" placeholder="1234567890-abc123.apps.googleusercontent.com" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;margin:4px 0;padding:8px;border-radius:8px;border:1px solid var(--card-border);background:var(--card);color:var(--text);font:inherit;font-size:.85rem">
    <button class="btn" onclick="gSaveId()">Save ID</button> ${gSet()?(on?`<button class="btn" onclick="gDisconnect()">Disconnect</button> <button class="btn" onclick="gRefresh()">↻ Refresh</button>`:`<button class="btn pri" onclick="gConnect()">Connect</button>`):''}</div>
   <details class="sx-row" style="display:block"><summary style="cursor:pointer;font-weight:700">Setup guide</summary>
@@ -580,6 +582,74 @@ function gSettings(){const st=gStatus(),on=gOn(),origin=location.origin&&locatio
    <li>Copy the <b>Client ID</b> shown (ends in .apps.googleusercontent.com), paste it in the box above, press <b>Save ID</b>, then <b>Connect</b>.</li>
    <li>Google shows "Google hasn't verified this app" because it is your own test app: press <b>Advanced</b>, then <b>Go to StudyToday (unsafe)</b>, tick the calendar permission and Continue.</li></ol>
    <p class="ph" style="font-size:.78rem;margin:8px 0 0">The sign-in lasts about an hour, then the Calendar page asks you to tap Connect again. Only your primary calendar is read. To undo everything, press Disconnect and remove StudyToday at <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</p></details></div>`}
+/* ---------- Calendar link / file (no Google account setup): read-only events from an iCal (.ics) link or file ---------- */
+const IC={text:ls.get('icalData',''),url:ls.get('icalUrl',''),at:ls.get('icalAt',0),mode:ls.get('icalMode',''),ev:{},n:0,err:''};
+const icalOn=()=>!!IC.text;
+function icUnfold(t){return t.replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').split('\n')}
+function icProp(l){const i=l.indexOf(':');if(i<0)return null;let head=l.slice(0,i),val=l.slice(i+1);const parts=head.split(';'),name=parts[0].toUpperCase(),par={};parts.slice(1).forEach(x=>{const j=x.indexOf('=');if(j>0)par[x.slice(0,j).toUpperCase()]=x.slice(j+1).replace(/^"|"$/g,'')});return {name,par,val}}
+const icText=v=>String(v||'').replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1');
+function tzDate(y,mo,d,h,mi,tz){const guess=Date.UTC(y,mo-1,d,h,mi,0);try{const f=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});
+ const off=t=>{const p={};f.formatToParts(new Date(t)).forEach(x=>p[x.type]=+x.value);return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-t};let t=guess-off(guess);t=guess-off(t);return new Date(t)}catch(e){return new Date(y,mo-1,d,h,mi)}}
+function icDT(p){if(!p)return null;const v=p.val.trim(),m=/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(v);if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3];
+ if(m[4]==null||p.par.VALUE=='DATE')return {all:true,y,mo,d,date:new Date(y,mo-1,d)};
+ const h=+m[4],mi=+m[5];if(m[7])return {all:false,y,mo,d,h,mi,z:true,date:new Date(Date.UTC(y,mo-1,d,h,mi))};
+ if(p.par.TZID)return {all:false,y,mo,d,h,mi,tz:p.par.TZID,date:tzDate(y,mo,d,h,mi,p.par.TZID)};return {all:false,y,mo,d,h,mi,date:new Date(y,mo-1,d,h,mi)}}
+function icParse(text){const L=icUnfold(text),evs=[];let cur=null;
+ for(const l of L){if(l=='BEGIN:VEVENT'){cur={ex:[],props:{}};continue}if(l=='END:VEVENT'){if(cur)evs.push(cur);cur=null;continue}if(!cur)continue;const p=icProp(l);if(!p)continue;
+  if(p.name=='EXDATE')p.val.split(',').forEach(x=>cur.ex.push(icDT({val:x,par:p.par})));else cur.props[p.name]=p}
+ const out=[];evs.forEach(e=>{const P=e.props,st=icDT(P.DTSTART);if(!st||(P.STATUS&&/CANCELLED/i.test(P.STATUS.val)))return;let en=icDT(P.DTEND);
+  const dur=P.DURATION?icDur(P.DURATION.val):null;let ms=en?en.date-st.date:dur!=null?dur:st.all?864e5:0;if(ms<0)ms=0;
+  out.push({uid:(P.UID||{}).val||'',st,ms,sum:icText((P.SUMMARY||{}).val)||'(no title)',loc:icText((P.LOCATION||{}).val),rr:P.RRULE?icRule(P.RRULE.val):null,ex:e.ex.filter(Boolean),rid:icDT(P['RECURRENCE-ID'])})});return out}
+function icDur(v){const m=/^P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(v);return m?((+m[1]||0)*7*864e5+(+m[2]||0)*864e5+(+m[3]||0)*36e5+(+m[4]||0)*6e4+(+m[5]||0)*1e3):null}
+function icRule(v){const r={};v.split(';').forEach(x=>{const [k,val]=x.split('=');if(k)r[k.toUpperCase()]=val});return {f:r.FREQ,n:Math.max(1,+r.INTERVAL||1),count:r.COUNT?+r.COUNT:0,until:r.UNTIL?icDT({val:r.UNTIL,par:{}}):null,by:(r.BYDAY||'').split(',').filter(Boolean),bmd:(r.BYMONTHDAY||'').split(',').filter(Boolean).map(Number),bmo:(r.BYMONTH||'').split(',').filter(Boolean).map(Number)}}
+const WD={SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6};
+function icNth(y,mo,wd,n){const first=new Date(y,mo,1),dim=new Date(y,mo+1,0).getDate();if(n>0){const d=1+((wd-first.getDay()+7)%7)+(n-1)*7;return d<=dim?d:null}const last=new Date(y,mo+1,0),d=dim-((last.getDay()-wd+7)%7)+(n+1)*7;return d>=1?d:null}
+/* all start dates (y,mo,d as a Date at local midnight) of a recurring event inside [w0,w1] */
+function icDates(e,w0,w1){const r=e.rr,s=e.st,base=new Date(s.y,s.mo-1,s.d),out=[];let cnt=0,guard=0;const untilD=r.until?new Date(r.until.y,r.until.mo-1,r.until.d):null;
+ const push=d=>{if(d<base||(untilD&&d>untilD))return false;cnt++;if(r.count&&cnt>r.count)return false;if(d>=w0&&d<=w1)out.push(d);return true};
+ if(r.f=='DAILY'){for(let d=new Date(base);d<=w1&&guard<6000;d=addD(d,r.n),guard++)if(!push(d))break}
+ else if(r.f=='WEEKLY'){const wds=(r.by.length?r.by.map(x=>WD[x.slice(-2)]):[base.getDay()]).filter(x=>x!=null).sort((a,b)=>((a+6)%7)-((b+6)%7));const ws=addD(base,-((base.getDay()+6)%7));
+  outer:for(let k=0;guard<2000;k++,guard++){const wk=addD(ws,7*r.n*k);if(wk>w1)break;for(const wd of wds){const d=addD(wk,(wd+6)%7);if(d<base)continue;if(untilD&&d>untilD)break outer;if(!push(d))break outer}}}
+ else if(r.f=='MONTHLY'||r.f=='YEARLY'){const mstep=r.f=='YEARLY'?12*r.n:r.n;for(let k=0;guard<1500;k++,guard++){const mm=new Date(s.y,s.mo-1+mstep*k,1);if(mm>w1)break;const y=mm.getFullYear(),mo=mm.getMonth();if(r.f=='YEARLY'&&r.bmo.length&&!r.bmo.includes(mo+1)&&false)continue;
+   let days=[];if(r.by.length){r.by.forEach(x=>{const m=/^([+-]?\d+)?([A-Z]{2})$/.exec(x);if(!m)return;const wd=WD[m[2]];if(m[1])days.push(icNth(y,mo,wd,+m[1]));else{const dim=new Date(y,mo+1,0).getDate();for(let d=1;d<=dim;d++)if(new Date(y,mo,d).getDay()==wd)days.push(d)}})}
+   else if(r.bmd.length)days=r.bmd.map(d=>d<0?new Date(y,mo+1,0).getDate()+d+1:d);else days=[s.d];
+   days=days.filter(Boolean).sort((a,b)=>a-b);let stop=false;for(const d of days){const dt=new Date(y,mo,d);if(dt.getMonth()!=mo)continue;if(!push(dt)){stop=true;break}}if(stop)break}}
+ return out}
+function icInst(e,d){const s=e.st;if(s.all)return {start:d,all:true};if(s.z){return {start:new Date(+s.date+Math.round((d-new Date(s.y,s.mo-1,s.d))/864e5)*864e5),all:false}}
+ if(s.tz)return {start:tzDate(d.getFullYear(),d.getMonth()+1,d.getDate(),s.h,s.mi,s.tz),all:false};return {start:new Date(d.getFullYear(),d.getMonth(),d.getDate(),s.h,s.mi),all:false}}
+function icBuild(text){const evs=icParse(text),w0=addD(today(),-400),w1=addD(today(),800),map={},over={};
+ evs.filter(e=>e.rid).forEach(e=>{over[e.uid+'|'+(e.rid.all?ymd(e.rid.date):+e.rid.date)]=1});
+ const add=(sum,loc,start,all,ms)=>{const f=x=>x.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  if(all){const days=Math.max(1,Math.round(ms/864e5));for(let i=0;i<days&&i<60;i++){const d=addD(start,i);if(d<w0||d>w1)continue;(map[ymd(d)]=map[ymd(d)]||[]).push({s:ymd(d),t:'',all:true,sum,loc,src:'ical'})}}
+  else{if(start<w0||start>w1)return;const en=ms?new Date(+start+ms):null;(map[ymd(start)]=map[ymd(start)]||[]).push({s:ymd(start),t:f(start)+(en?'–'+f(en):''),k:start.getHours()*60+start.getMinutes(),all:false,sum,loc,src:'ical'})}};
+ let n=0;evs.forEach(e=>{if(e.rid){const i=icInst(e,new Date(e.st.y,e.st.mo-1,e.st.d));add(e.sum,e.loc,i.start,i.all,e.ms);n++;return}
+  const dates=e.rr?icDates(e,w0,w1):[new Date(e.st.y,e.st.mo-1,e.st.d)];
+  dates.forEach(d=>{const i=icInst(e,d),key=e.uid+'|'+(i.all?ymd(i.start):+i.start);if(over[key])return;
+   if(e.ex.some(x=>x.all?ymd(x.date)==ymd(i.start):+x.date==+i.start))return;add(e.sum,e.loc,i.start,i.all,e.ms);n++})});
+ Object.values(map).forEach(l=>l.sort((a,b)=>(b.all-a.all)||(a.k-b.k)));IC.ev=map;IC.n=n;return n}
+function icLoad(){IC.err='';if(IC.text){try{icBuild(IC.text)}catch(e){IC.err='Could not read the calendar data: '+e.message;IC.ev={}}}else IC.ev={}}
+function icStore(text,mode){if(!/BEGIN:VCALENDAR/i.test(text))throw new Error('That does not look like a calendar (.ics) file.');if(text.length>3e6)throw new Error('That calendar file is too big (over 3 MB). Export a single calendar, not everything.');
+ IC.text=text;IC.at=Date.now();IC.mode=mode;try{localStorage.setItem('icalData',JSON.stringify(text));ls.set('icalAt',IC.at);ls.set('icalMode',mode)}catch(e){throw new Error('Not enough storage space for this calendar file.')}icLoad();return IC.n}
+async function icFetch(){const u=(IC.url||'').replace(/^webcal:/i,'https:');if(!/^https:\/\//i.test(u))throw new Error('Paste a link that starts with https://');
+ let r;try{r=await fetch(u,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})}catch(e){const x=new Error('blocked');x.blocked=true;throw x}if(!r.ok)throw new Error('Google answered '+r.status+'. Check the link.');return icStore(await r.text(),'link')}
+async function icSaveLink(){const v=(($('#ic-url')||{}).value||'').trim();if(!v){IC.url='';ls.set('icalUrl','');route.keep=true;route();return}
+ if(!/^(https?|webcal):\/\/\S+\.ics(\?\S*)?$/i.test(v)&&!/calendar\.google\.com\/calendar\/ical\//i.test(v)){toast('That does not look like an iCal link. It should end in .ics');return}
+ IC.url=v;ls.set('icalUrl',v);try{const n=await icFetch();toast(`Calendar linked: ${n} events`)}catch(e){IC.err=e.blocked?'blocked':e.message;if(!e.blocked)toast(e.message)}route.keep=true;route()}
+function icOpenLink(){const v=(IC.url||'').replace(/^webcal:/i,'https:');if(/^https:\/\//i.test(v))window.open(v,'_blank','noopener,noreferrer');else toast('Save your link first.')}
+function icPickFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const n=icStore(String(r.result),'file');IC.err='';toast(`Calendar imported: ${n} events`)}catch(e){toast(e.message)}route.keep=true;route()};r.readAsText(f);inp.value=''}
+async function icRefresh(){if(IC.mode!='link'){toast('Import the file again to refresh it.');return}try{const n=await icFetch();toast(`Refreshed: ${n} events`)}catch(e){toast(e.blocked?'Link blocked by Google: import the file instead.':e.message)}route.keep=true;route()}
+function icRemove(){IC.text='';IC.url='';IC.ev={};IC.mode='';IC.err='';['icalData','icalUrl','icalAt','icalMode'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});toast('Calendar removed');route.keep=true;route()}
+const evOn=()=>gOn()||icalOn();
+function icSettings(){const on=icalOn(),blocked=IC.err=='blocked',when=IC.at?new Date(IC.at).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+ return `<div class="sx-grp">Calendar events</div><div class="sx">
+  <div class="sx-row" style="cursor:default"><span class="ic">🗓</span><span class="rt"><b>See my calendar <span class="chip ${on?'done':''}">${on?IC.n+' events':'Not set'}</span></b><small>Shows your Google (or any) calendar events on the Calendar and Today, read only. Nothing is sent anywhere and no sign-in or Google Cloud setup is needed. The link or file stays on this device and is left out of backups.${on?` Updated ${when} (${IC.mode=='link'?'from link':'from file'}).`:''}</small></span></div>
+  <div class="sx-row" style="cursor:default;display:block"><b style="display:block">Step 1: copy your private link</b><small class="ph" style="display:block;margin:2px 0 6px">On a computer open <a href="https://calendar.google.com/calendar/u/0/r/settings" target="_blank" rel="noopener">Google Calendar settings</a>, pick your calendar on the left, scroll to <b style="display:inline;font-size:inherit">Integrate calendar</b> and copy <b style="display:inline;font-size:inherit">Secret address in iCal format</b>. Treat it like a password.</small>
+   <b style="display:block">Step 2: paste it here</b><input type="text" id="ic-url" value="${esc(IC.url)}" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;margin:4px 0;padding:8px;border-radius:8px;border:1px solid var(--card-border);background:var(--card);color:var(--text);font:inherit;font-size:.85rem">
+   <button class="btn pri" onclick="icSaveLink()">Save link</button> ${on&&IC.mode=='link'?'<button class="btn" onclick="icRefresh()">↻ Refresh</button> ':''}${on?'<button class="btn" onclick="icRemove()">Remove</button>':''}
+   ${blocked?`<div style="margin-top:10px;padding:10px;border-radius:8px;border:1px solid var(--bad)"><b style="display:block;color:var(--bad)">Google blocks websites from reading this link</b><small class="ph" style="display:block;margin:2px 0 6px">This is Google's rule for every website, not a mistake of yours. Use the file instead (still private, still no setup): press <b style="display:inline;font-size:inherit">Open link</b>, which downloads <code>basic.ics</code>, then <b style="display:inline;font-size:inherit">Import file</b> and pick it.</small></div>`:''}</div>
+  <div class="sx-row" style="cursor:default;display:block"><b style="display:block">Or import a file</b><small class="ph" style="display:block;margin:2px 0 6px">Any .ics calendar file works. Import it again whenever you want fresh events.</small>
+   <button class="btn" onclick="icOpenLink()">Open link</button> <label class="btn" style="display:inline-block">Import file<input type="file" accept=".ics,text/calendar,text/plain" style="display:none" onchange="icPickFile(this)"></label></div></div>`}
+icLoad();
 /* search results: clear the search box so the clicked result opens */
 $('#view').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&$('#q').value.trim()){$('#q').value='';if(a.getAttribute('href')==location.hash){e.preventDefault();route()}}});
 $('#nav').innerHTML=navHtml();$('#menu').onclick=()=>$('#nav').classList.toggle('open');$('#tbMore').onclick=e=>{e.stopPropagation();$('#nav').classList.toggle('open')};
