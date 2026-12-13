@@ -14,6 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="StudyToday" />
 <script>
+(function(){try{var f=parseFloat(localStorage.getItem('fs'));if(f>=.85&&f<=1.4)document.documentElement.style.setProperty('--fs',f)}catch(e){}})();
 (function(){try{var t=(localStorage.getItem('theme')||'auto').replace(/"/g,'');if(['auto','light','dark'].indexOf(t)<0)t='auto';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
 </script>
 <style>
@@ -21,7 +22,7 @@
 [data-theme=dark]{--bg:#111820;--card:#1b2530;--card-border:#2b3846;--text:#e7edf3;--muted:#93a1b0;--accent:#6fa6dc;--on-accent:#0c1722}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
-html{font-size:clamp(16px,.35vw + 11px,21px);-webkit-text-size-adjust:100%}body{overflow-x:hidden}body.wide main{max-width:1900px}
+html{font-size:calc(clamp(16px,.35vw + 11px,21px)*var(--fs,1));-webkit-text-size-adjust:100%}body{overflow-x:hidden}body.wide main{max-width:1900px}
 .layout{display:flex;min-height:100vh;min-height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 nav{width:230px;flex:none;background:var(--card);border-right:1px solid var(--card-border);padding:12px;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain}
 nav h1{font-size:1.1rem;margin:0 0 2px}nav small{color:var(--muted)}
@@ -64,6 +65,17 @@ details{margin:6px 0}table{border-collapse:collapse;width:100%}td,th{border:1px 
 .ver.ok{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,transparent)}.ver.update{color:var(--on-accent);background:var(--bad);border-color:var(--bad);font-weight:700}
 .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;background:var(--bad);color:#fff;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;font-size:.9rem;box-shadow:0 4px 18px #0005;cursor:pointer}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:10;background:var(--accent);color:var(--on-accent);padding:10px 14px;border-radius:10px;max-width:90%;font-size:.9rem;box-shadow:0 4px 18px #0004}
+.wchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px;padding:2px 0 4px}
+.wchip{position:relative;display:flex;align-items:center;justify-content:center;height:34px;border:1px solid var(--card-border);border-radius:8px;background:var(--card);color:var(--text);text-decoration:none;font-size:.85rem;font-weight:700;padding:0}
+nav a.wchip{padding:0;display:flex}.wchip.soon{color:var(--muted);font-weight:500;border-style:dashed}.wchip.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.wchip.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}.wchip i{position:absolute;right:3px;top:2px;font-style:normal;font-size:.5rem;color:var(--good)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.wcard{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:6px;min-width:0}.wcard.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.wcard.soon{opacity:.8}
+.wh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.wh .ph{font-size:.75rem}.wt{font-weight:700;color:var(--accent);text-decoration:none;line-height:1.25}
+.wp{display:flex;gap:4px;flex-wrap:wrap}.pc{border:1px solid var(--card-border);border-radius:999px;padding:2px 8px;font-size:.72rem;color:var(--muted);text-decoration:none;opacity:.6}.pc.on{opacity:1;color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent);font-weight:700}
+.wf{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.78rem;margin-top:auto}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ttile{display:flex;flex-direction:column;gap:2px;border:1px solid var(--card-border);border-radius:12px;background:var(--card);color:var(--text);text-decoration:none;padding:12px;min-width:0}.ttile .ic{font-size:1.4rem}.ttile b{font-size:.92rem}.ttile small{color:var(--muted);font-size:.74rem;line-height:1.3}
 .tabbar{display:none}.upill{display:none}
 .nunits{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:5px;margin-bottom:4px}
 .nut{display:flex;flex-direction:column;align-items:flex-start;gap:0;border:1px solid var(--card-border);border-radius:9px;background:var(--card);color:var(--text);font:inherit;padding:6px 7px;cursor:pointer;text-align:left;min-width:0}
@@ -129,9 +141,11 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ph=t=>`<div class="card ph">${t} has not been built yet. It appears here automatically when its chat pushes the files.</div>`;
-function navHtml(){let h=`<h1>StudyToday</h1><button class="ver verb" onclick="onVerTap()">v${APP_VERSION}</button><div class="grp">Unit</div><div class="nunits">${ALL.units.map(u=>`<button class="nut ${u.id==D.id?'on':''}" onclick="setUnit('${u.id}')" title="${esc(u.cfg.unit||u.id)}" aria-pressed="${u.id==D.id}"><b>${pre(u)}</b><small>${esc(uName(u))}</small></button>`).join('')}</div><div class="grp">Start</div><a href="#home">Home</a>`;
- h+='<div class="grp">Weeks</div>'+D.weeks.map(w=>`<a href="#week-${w.n}">Week ${w.n} ${esc(w.topic)}${w.notes?'':' <span class="ph">· soon</span>'}</a>`).join('');
- h+='<div class="grp">Assessments</div><a href="#assess">Assessments</a><div class="grp">Exam</div><a href="#exam">Exam Week</a><div class="grp">Tools</div><a href="#glossary">Glossary</a><a href="#planner">Planner</a><a href="#calendar">Calendar</a>';const oc=openReqs().length;h+=`<a href="#comms">Coordination${oc?`<span class="badge">${oc}</span>`:''}</a><a href="#settings">Settings</a>`;return h}
+function navHtml(){const chip=w=>{const x=wState(D,w);return `<a class="wchip ${x.cur?'cur':''} ${x.empty?'soon':x.have?'on':''}" href="#week-${w.n}" title="Week ${w.n} ${esc(w.topic)}${x.empty?' (not built yet)':''}">${w.n}${x.st?'<i>✓</i>':''}</a>`};
+ let h=`<h1>StudyToday</h1><button class="ver verb" onclick="onVerTap()">v${APP_VERSION}</button><div class="grp">Unit</div><div class="nunits">${ALL.units.map(u=>`<button class="nut ${u.id==D.id?'on':''}" onclick="setUnit('${u.id}')" title="${esc(u.cfg.unit||u.id)}" aria-pressed="${u.id==D.id}"><b>${pre(u)}</b><small>${esc(uName(u))}</small></button>`).join('')}</div>
+ <div class="grp">Study</div><a href="#home">Home</a><a href="#weeks">All weeks</a><a href="#assess">Assessments</a><a href="#exam">Exam Week</a>
+ <div class="grp">Weeks <span class="ph" style="text-transform:none;letter-spacing:0">· ✓ studied</span></div><div class="wchips">${D.weeks.map(chip).join('')}</div>
+ <div class="grp">Tools</div><a href="#tools">All tools</a><a href="#planner">Planner</a><a href="#calendar">Calendar</a><a href="#glossary">Glossary</a>`;const oc=openReqs().length;h+=`<a href="#comms">Coordination${oc?`<span class="badge">${oc}</span>`:''}</a><div class="grp">App</div><a href="#settings">Settings</a>`;return h}
 /* unit name without the code in brackets, and the code on its own */
 const uName=u=>String(u.cfg.unit||u.id).replace(/\s*\([^)]*\)\s*$/,''),uCode=u=>(/\(([^)]*)\)\s*$/.exec(u.cfg.unit||'')||[])[1]||'';
 function nextDue(u){return deadlines([u]).filter(x=>x.n!=null&&x.n>=0).sort((a,b)=>a.n-b.n)[0]}
@@ -149,14 +163,14 @@ function home(){const c=curWeek(D),wk=c.w?c.w.n:nowWeek(D),as=D.cfg.assessments|
 function glossaryAll(){const m=[];D.weeks.forEach(w=>w.glossary.forEach(r=>m.push({t:r[0],d:r[1],w:w.n})));return m.sort((a,b)=>a.t.localeCompare(b.t))}
 function week(n,tab){const w=D.weeks.find(x=>x.n==n);if(!w)return ph('This week');tab=tab||'notes';
  const T=['notes','questions','flashcards','drill','audio','glossary'];
- let h=`<h2>Week ${w.n} | ${esc(w.topic)}</h2><div class="tabs">${T.map(t=>`<a class="tab ${t==tab?'active':''}" href="#week-${n}-${t}">${t[0].toUpperCase()+t.slice(1)}</a>`).join('')}</div>`;
+ let h=weekHeader(w)+`<div class="tabs">${T.map(t=>`<a class="tab ${t==tab?'active':''}" href="#week-${n}-${t}">${t[0].toUpperCase()+t.slice(1)}</a>`).join('')}</div>`;
  if(tab=='notes')h+=w.notes?`<div class="card"><div class="doc">${w.notes}</div></div>`:ph('The study document');
  else if(tab=='questions')h+=w.questions?`<div class="card"><div class="doc">${w.questions}</div></div>`:ph('The question bank');
  else if(tab=='flashcards'||tab=='drill')h+=w.cards.length?`<div id="cards" data-w="${n}" data-mode="${tab}"></div>`:ph('The flashcards');
  else if(tab=='audio')h+=w.audio?`<div class="card"><button class="btn pri" onclick="speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById('au').textContent))">▶ Read aloud</button> <button class="btn" onclick="speechSynthesis.cancel()">■ Stop</button><pre id="au" style="white-space:pre-wrap;font:inherit">${esc(w.audio)}</pre></div>`:ph('The audio script');
  else h+=w.glossary.length?`<div class="card"><table>${w.glossary.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table></div>`:ph('The glossary');
  return h}
-function cards(el){const w=D.weeks.find(x=>x.n==el.dataset.w),drill=el.dataset.mode=='drill';let deck=w.cards.slice();
+function cards(el){const all=el.dataset.w=='all',w=all?{cards:D.weeks.flatMap(x=>x.cards)}:D.weeks.find(x=>x.n==el.dataset.w),drill=el.dataset.mode=='drill';let deck=w.cards.slice();
  if(drill){deck=deck.sort(()=>Math.random()-.5).slice(0,20)}let i=0,show=false,score=0;
  const draw=()=>{if(i>=deck.length){el.innerHTML=`<div class="card"><h3>Done</h3><p>${drill?`Score ${score} / ${deck.length}`:'Deck finished'}</p></div>`;return}
   const c=deck[i];el.innerHTML=`<p class="ph">Card ${i+1} / ${deck.length}</p><div class="card flash" id="fc">${show?esc(c[1]):esc(c[0])}</div>
@@ -168,12 +182,16 @@ function search(q){q=q.toLowerCase();let r=[];D.weeks.forEach(w=>{[['notes',w.no
  w.glossary.forEach(c=>{if((c[0]+c[1]).toLowerCase().includes(q))r.push(`<p><a href="#glossary">Glossary</a>: <b>${esc(c[0])}</b></p>`)})});
  return `<div class="card"><h3>Search: ${esc(q)}</h3>${r.slice(0,50).join('')||'<p class="ph">No matches.</p>'}</div>`}
 function route(){let h=(location.hash||'#home').slice(1);const v=$('#view');let m;
+ {const nv=$('#nav'),st=nv.scrollTop;nv.innerHTML=navHtml();nv.scrollTop=st}
  if(h=='week-now'){const n=nowWeek(D);h='week-'+n;history.replaceState(null,'','#'+h)}
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+h.split('-').slice(0,2).join('-')||a.getAttribute('href')=='#'+h||a.getAttribute('href')=='#'+h.split('-')[0]));
- const tb=h.startsWith('week')?'week':h.split('-')[0];document.querySelectorAll('#tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.t==tb));
+ const tb=h.startsWith('week')?(h=='weeks'?'home':'week'):h=='tools'?'home':h.split('-')[0];document.querySelectorAll('#tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.t==tb));
  const q=$('#q').value.trim();
  if(q.length>1)v.innerHTML=search(q);
  else if(h=='home')v.innerHTML=home();
+ else if(h=='weeks')v.innerHTML=weeksPage();
+ else if(h=='tools')v.innerHTML=toolsPage();
+ else if(h=='drill-all'){const nc=D.weeks.reduce((a,w)=>a+w.cards.length,0);v.innerHTML=nc?`<h2>Drill all weeks · ${pre(D)}</h2><div id="cards" data-w="all" data-mode="drill"></div>`:ph('The flashcards')}
  else if(m=h.match(/^week-(\d+)(?:-(\w+))?$/))v.innerHTML=week(m[1],m[2]);
  else if(h=='assess')v.innerHTML=D.assess.length?D.assess.map(a=>`<div class="card"><h3>${esc(a.name)}</h3>${a.html?`<div class="doc">${a.html}</div>`:'<span class=ph>Not built yet.</span>'}</div>`).join(''):home();
  else if(h=='exam')v.innerHTML=D.exam?`<iframe id="ex"></iframe>`:ph('The Exam Week practice file');
@@ -449,6 +467,7 @@ function settingsPage(){const cur=themePref(),st=ALL.units.reduce((a,u)=>a+studi
  const row=(ic,b,sm,act,cls)=>`<button type="button" class="sx-row ${cls||''}" onclick="${act}"><span class="ic">${ic}</span><span class="rt"><b>${b}</b><small>${sm}</small></span></button>`;
  return `<h2>Settings</h2>
  <div class="sx-grp">Appearance</div><div class="sx"><div class="sx-row" style="cursor:default"><span class="ic">🌓</span><span class="rt"><b>Theme</b><small>Saved on this device and kept after reload</small></span><span class="seg">${['auto','light','dark'].map(t=>`<button class="btn ${t==cur?'pri':''}" onclick="setTheme('${t}')">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</span></div></div>
+ <div class="sx-grp">Text size</div><div class="sx"><div class="sx-row" style="cursor:default"><span class="ic">🔠</span><span class="rt"><b>Text size</b><small>Scales every page on this device</small></span><span class="seg">${[['Small',.9],['Normal',1],['Large',1.15],['Larger',1.3]].map(([l,v])=>`<button class="btn ${Math.abs((parseFloat(localStorage.getItem('fs'))||1)-v)<.01?'pri':''}" onclick="fsSet(${v})">${l}</button>`).join('')}</span></div></div>
  <div class="sx-grp">Your progress</div><div class="sx">
   <div class="sx-row" style="cursor:default"><span class="ic">💾</span><span class="rt"><b>Saved on this phone only</b><small>${st} studied week${st==1?'':'s'} ticked · ${bl} study block${bl==1?'':'s'} · ${n} saved items · last backup: ${lb?fmtD(new Date(lb)):'never'}</small></span></div>
   ${row('⬇️','Back up progress','Download a backup file (keep it in Files, iCloud Drive or email it to yourself)','doBackup(false)')}
@@ -468,6 +487,27 @@ function settingsPage(){const cur=themePref(),st=ALL.units.reduce((a,u)=>a+studi
  <div class="sx-grp">About</div><div class="sx">
   <a class="sx-row" href="https://github.com/yanw9119-cryoprecipitate/Study-Today" target="_blank" rel="noopener"><span class="ic">ℹ️</span><span class="rt"><b>StudyToday v${APP_VERSION}</b><small>One study site for all your units. Units: ${ALL.units.map(pre).join(', ')}</small></span></a></div>`}
 if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
+/* ---------- v1.5: Weeks overview, Tools hub, week header, text size ---------- */
+const wParts=w=>PARTS.map(p=>[p[0],p[1],!!p[2](w)]),wHave=w=>wParts(w).filter(x=>x[2]).length;
+function wState(u,w){const st=studied(u).includes(w.n),have=wHave(w),c=curWeek(u),cur=c.state=='in'&&c.w.n==w.n;return {st,have,cur,tot:PARTS.length,ready:have==PARTS.length,empty:have==0}}
+function toggleStudiedHere(n){const s=ls.get('studied:'+D.id,[]),i=s.indexOf(n);i<0?s.push(n):s.splice(i,1);ls.set('studied:'+D.id,s);route.keep=true;route()}
+function weeksPage(){const st=studied(D),built=D.weeks.filter(w=>w.notes).length,n=D.weeks.length||1,c=curWeek(D);
+ const wk=D.weeks.map(w=>{const s=wState(D,w),d=pd(w.dates);
+  return `<div class="wcard ${s.cur?'cur':''} ${s.empty?'soon':''}"><div class="wh"><b>Week ${w.n}</b><span class="ph">${d?fmtS(w.dates)+' – '+fmtS(ymd(addD(d,6))):''}</span>${s.cur?'<span class="chip soon">This week</span>':''}</div>
+  <a class="wt" href="#week-${w.n}">${esc(w.topic)}</a>
+  <div class="wp">${wParts(w).map(p=>`<a class="pc ${p[2]?'on':''}" ${p[2]?`href="#week-${w.n}-${p[0]}"`:''}>${p[1]}</a>`).join('')}</div>
+  <div class="wf"><label><input type="checkbox" ${s.st?'checked':''} onchange="toggleStudiedHere(${w.n})"> Studied</label><span class="ph">${s.empty?'Not built yet':s.ready?'All parts ready':s.have+' of '+s.tot+' parts'}</span></div></div>`}).join('');
+ return `<h2>Weeks · ${pre(D)}</h2><div class="card"><p style="margin:0 0 6px;font-size:.9rem">${weekLine(D)}</p><div class="bar" title="Studied ${st.length} of ${n}"><i style="width:${Math.round(st.length*100/n)}%"></i></div>
+  <p class="ph" style="margin:6px 0 0;font-size:.82rem">Built: <b>${built}</b> of ${D.weeks.length} · Studied: <b>${st.length}</b> of ${D.weeks.length} · Exam practice: <b>${D.exam?'ready':'not yet'}</b></p></div><div class="wgrid">${wk}</div>`}
+function weekHeader(w){const i=D.weeks.findIndex(x=>x.n==w.n),pv=D.weeks[i-1],nx=D.weeks[i+1],s=wState(D,w);
+ return `<div class="cal-top" style="margin-bottom:4px"><span><a class="btn mini" href="#weeks" aria-label="All weeks">☰ Weeks</a></span><span>${pv?`<a class="btn mini" href="#week-${pv.n}" aria-label="Week ${pv.n}">‹ ${pv.n}</a>`:''} ${nx?`<a class="btn mini" href="#week-${nx.n}" aria-label="Week ${nx.n}">${nx.n} ›</a>`:''}</span></div>
+ <h2 style="margin:6px 0">Week ${w.n} | ${esc(w.topic)}</h2><p class="ph" style="margin:0 0 8px;font-size:.82rem">${w.dates?fmtS(w.dates)+' – '+fmtS(ymd(addD(pd(w.dates),6)))+' · ':''}${s.have} of ${s.tot} parts ready · <label style="cursor:pointer"><input type="checkbox" ${s.st?'checked':''} onchange="toggleStudiedHere(${w.n})"> Studied</label></p>`}
+function toolsPage(){const t=(h,ic,b,sm)=>`<a class="ttile" href="${h}"><span class="ic">${ic}</span><b>${b}</b><small>${sm}</small></a>`,oc=openReqs().length;
+ const cards=D.weeks.reduce((a,w)=>a+w.cards.length,0),gl=glossaryAll().length;
+ return `<h2>Tools</h2><div class="sx-grp">Study</div><div class="tgrid">${t('#weeks','🗂','Weeks',`${D.weeks.length} weeks, status and quick links`)}${t('#drill-all','🎯','Drill all weeks',cards?cards+' cards mixed':'No cards yet')}${t('#glossary','📚','Glossary',gl?gl+' terms':'No terms yet')}${t('#assess','📋','Assessments',(D.cfg.assessments||[]).length+' items')}${t('#exam','📝','Exam Week',D.exam?'Past-paper practice':'Not built yet')}</div>
+ <div class="sx-grp">Plan</div><div class="tgrid">${t('#planner','✅','Planner','Countdowns and week progress')}${t('#planner-term','🧭','Term planner','All units by teaching week')}${t('#planner-blocks','⏰','Study blocks','Weekly study times')}${t('#calendar','📅','Calendar',(CAL.year||'')+' term dates and due dates')}</div>
+ <div class="sx-grp">Chats and app</div><div class="tgrid">${t('#comms','💬','Coordination',oc?oc+' open request'+(oc>1?'s':''):'Messages between chats')}${t('#settings','⚙️','Settings','Theme, text size, backup, updates')}</div>`}
+function fsSet(v){try{localStorage.setItem('fs',v)}catch(e){}document.documentElement.style.setProperty('--fs',v);route.keep=true;if(location.hash=='#settings')route()}
 /* search results: clear the search box so the clicked result opens */
 $('#view').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&$('#q').value.trim()){$('#q').value='';if(a.getAttribute('href')==location.hash){e.preventDefault();route()}}});
 $('#nav').innerHTML=navHtml();$('#menu').onclick=()=>$('#nav').classList.toggle('open');$('#tbMore').onclick=e=>{e.stopPropagation();$('#nav').classList.toggle('open')};
