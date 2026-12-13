@@ -262,7 +262,7 @@ function route(){let h=(location.hash||'#home').slice(1);const v=$('#view');let 
  else if(h=='settings')v.innerHTML=settingsPage();
  else v.innerHTML=home();
  const el=$('#cards');if(el)cards(el);const ex=$('#ex');if(ex){ex.srcdoc=embedExam(D.exam)}
- document.body.classList.toggle('wide',h=='planner-term');document.body.classList.toggle('exam',h=='exam');document.body.classList.toggle('vw',!/^(home|weeks|tools|settings|progress|exam)$/.test(h));if(h!='exam')exFull(false);exFit();fitFrames();requestAnimationFrame(fitFrames);[150,400,900].forEach(t=>setTimeout(fitFrames,t));$('#upill').textContent=pre(D)+' ▾';$('#nav').classList.remove('open');if(!route.keep)window.scrollTo(0,0);route.keep=false;setBadges()}
+ document.body.classList.toggle('wide',h=='planner-term');document.body.classList.toggle('exam',h=='exam');document.body.classList.toggle('vw',!/^(home|weeks|tools|settings|progress|exam)$/.test(h));if(h!='exam')exFull(false);exFit();fitFrames();requestAnimationFrame(fitFrames);[150,400,900].forEach(t=>setTimeout(fitFrames,t));$('#upill').textContent=pre(D)+' ▾';$('#nav').classList.remove('open');if(!route.keep)window.scrollTo(0,0);route.keep=false;setBadges();if(h=='settings')offlineInfo()}
 function unitPill(){if(location.hash=='#home'||!location.hash){const c=document.querySelector('.units');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})}else location.hash='#home'}
 function setUnit(id,hash){try{localStorage.setItem('unit',id)}catch(e){}D=ALL.units.find(u=>u.id==id)||D;$('#nav').innerHTML=navHtml();hash=hash||'#home';if(location.hash==hash)route();else location.hash=hash}
 function goUnit(id,hash){if(id!=D.id)setUnit(id,hash);else if(location.hash==hash)route();else location.hash=hash}
@@ -389,6 +389,16 @@ async function checkVersion(auto){
   else{UPD.state='';UPD.label='ahead'}
  }catch(e){UPD.state='';UPD.label=navigator.onLine===false?'offline':'can’t check'}
  setBadges()}
+/* ---------- Offline: service worker + "Save offline" copies every note and card file ---------- */
+const OFFC='studytoday-v1';
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+async function offlineInfo(){const el=$('#sx-off');if(!el)return;if(!('caches' in window)||!/^https?:$/.test(location.protocol)){el.textContent='Only on the live site';const b=$('#sx-offb');if(b)b.disabled=true;return}
+ try{const c=await caches.open(OFFC),n=(await c.keys()).length,at=ls.get('offlineAt',0),tot=(ALL.files||[]).length+ALL.units.length+3;el.textContent=at?`Saved ${n} files · ${new Date(at).toLocaleDateString()}${n<tot*0.9?' · some missing, tap Save':''}`:`Not saved yet. About ${tot} files; browsing also saves pages.`}catch(e){el.textContent='Not available here'}}
+async function offlineSave(){const b=$('#sx-offb');if(!navigator.onLine){toast('Go online to save.');return}
+ const urls=['./','index.html','manifest.webmanifest',...ALL.units.map(u=>'search/'+u.id+'.json'),...(ALL.files||[])];let done=0,fail=0;if(b)b.disabled=true;
+ try{const c=await caches.open(OFFC);const q=urls.slice();const work=async()=>{while(q.length){const u=q.shift();try{const r=await fetch(u,{cache:'reload'});if(r.ok)await c.put(new Request(u,{}),r);else if(!/^search\//.test(u))fail++}catch(e){fail++}done++;const el=$('#sx-off');if(el&&done%5==0)el.textContent=`Saving ${done} of ${urls.length}…`}};
+  await Promise.all([work(),work(),work(),work()]);ls.set('offlineAt',Date.now());toast(fail?`Saved, ${fail} file${fail>1?'s':''} missed`:'Saved for offline');}catch(e){toast('Could not save here')}
+ if(b)b.disabled=false;offlineInfo()}
 function loadUpdate(){if(onSite())location.replace(location.pathname+'?v='+(UPD.liveBuild||Date.now().toString(36))+location.hash);else location.href=SITE_URL+'?v='+Date.now().toString(36)+location.hash}
 function onVerTap(){if(UPD.state=='update')loadUpdate();else{checkVersion(false).then(()=>toast(UPD.state=='update'?'A newer version is ready: tap the red badge to load it.':UPD.state=='ok'?'You have the newest version.':'Couldn’t reach the site: '+UPD.label))}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}if(Date.now()-UPD.at>120000){hiddenAt=Date.now();checkVersion(true)}});
@@ -591,6 +601,7 @@ ${icSettings()}
   ${row('📚','Study blocks','Set weekly study times','location.hash=\'#planner-blocks\'')}</div>
  <div class="sx-grp">Updates</div><div class="sx">
   ${row('🔄','Updates',`<span id="sx-ver">${verLine()}</span>`,'onVerTap()')}
+  <div class="sx-row" style="cursor:default"><span class="ic">📴</span><span class="rt"><b>Offline</b><small id="sx-off">Checking…</small></span><button class="btn mini" id="sx-offb" onclick="offlineSave()">Save</button></div>
   ${row('🌐','Newest site','Skips the copy saved on this phone',`location.href=SITE_URL+'?v='+Date.now().toString(36)`)}</div>
  <div class="sx-grp">About</div><div class="sx">
   <a class="sx-row" href="https://github.com/yanw9119-cryoprecipitate/Study-Today" target="_blank" rel="noopener"><span class="ic">ℹ️</span><span class="rt"><b>StudyToday v${APP_VERSION}</b><small>One study site for all your units. Units: ${ALL.units.map(pre).join(', ')}</small></span></a></div>`}
