@@ -1,0 +1,28 @@
+{
+  "year": 2027,
+  "campus": "Melbourne",
+  "source": "CQUniversity proposed 2027 academic calendar (university students), https://www.cqu.edu.au/study/future-students/your-journey/enrol/academic-calendars",
+  "note": "Proposed by CQUniversity and subject to change until approved. Check Moodle and the CQU website for final dates.",
+  "terms": [
+    {"id": "t3-2026", "name": "Term 3, 2026", "start": "2026-11-09", "end": "2027-02-12",
+     "exams": ["2027-02-15", "2027-02-19"], "vacation": ["2027-02-22", "2027-03-05"],
+     "dates": [["2027-03-03", "Certification of grades (Term 3, 2026)"], ["2027-03-19", "Conferral date (Term 3, 2026)"]]},
+    {"id": "t1-2027", "name": "Term 1, 2027", "start": "2027-03-08", "end": "2027-06-04", "weeks": 12,
+     "break": ["2027-04-19", "2027-04-23"], "exams": ["2027-06-07", "2027-06-15"], "vacation": ["2027-06-16", "2027-07-09"],
+     "dates": [["2027-03-12", "Last day to add units"], ["2027-03-30", "Census date"], ["2027-07-07", "Certification of grades"], ["2027-07-23", "Conferral date"]]},
+    {"id": "t2-2027", "name": "Term 2, 2027", "start": "2027-07-12", "end": "2027-10-08", "weeks": 12,
+     "break": ["2027-08-23", "2027-08-27"], "exams": ["2027-10-11", "2027-10-19"], "vacation": ["2027-10-20", "2027-11-05"],
+     "dates": [["2027-07-16", "Last day to add units"], ["2027-08-03", "Census date"], ["2027-11-03", "Certification of grades"], ["2027-11-19", "Conferral date"]]},
+    {"id": "t3-2027", "name": "Term 3, 2027", "start": "2027-11-08", "end": "2028-02-11", "weeks": 12,
+     "break": ["2027-12-20", "2027-12-24"], "closure": ["2027-12-25", "2028-01-03"], "exams": ["2028-02-14", "2028-02-18"], "vacation": ["2028-02-21", "2028-03-03"],
+     "dates": [["2027-11-12", "Last day to add units"], ["2027-11-30", "Census date"]]}
+  ],
+  "holidays_source": "Business Victoria, Victorian public holidays 2027",
+  "holidays": [
+    ["2027-01-01", "New Year's Day"], ["2027-01-26", "Australia Day"], ["2027-03-08", "Labour Day"],
+    ["2027-03-26", "Good Friday"], ["2027-03-27", "Easter Saturday"], ["2027-03-28", "Easter Sunday"], ["2027-03-29", "Easter Monday"],
+    ["2027-04-25", "ANZAC Day"], ["2027-06-14", "King's Birthday"], ["2027-11-02", "Melbourne Cup Day"],
+    ["2027-12-25", "Christmas Day"], ["2027-12-26", "Boxing Day"], ["2027-12-27", "Christmas Day (substitute)"], ["2027-12-28", "Boxing Day (substitute)"]
+  ],
+  "holidays_note": "Friday before the AFL Grand Final: not set yet (usually the last Friday in September)."
+}
