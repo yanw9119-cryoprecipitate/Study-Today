@@ -19,3 +19,6 @@ Calendar events (Settings > Calendar events): read-only events from a private iC
 - Home sections are `fold(id,title,body,def)` details cards; open/closed state in localStorage `sec`.
 - Weak spots: `miss:<unit>` maps `week|front` to a miss count (Missed +1, Got it -1). `#drill-weak`, `#progress`.
 - Coordination badge: red = open requests/questions addressed to william; accent = unread (`commsRead`, last 14 days). "New" chips use a snapshot taken when the page is opened.
+
+## v1.7.2-1.7.3 windows
+- Viewer pages get `body.vw` (full-width main). Iframes in `#view` are sized by `fitFrames()` to the window; `.doc` is zoomed 1.12/1.25/1.4 on wide screens. `goFull()` hides nav/tabbar (Expand/Exit, Esc). Exam keeps its own `exFull()`.
