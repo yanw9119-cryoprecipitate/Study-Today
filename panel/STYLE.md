@@ -4,7 +4,7 @@ Unit choice is a block of tiles: "Your units" at the top of Home (prefix, name, 
 
 Planner and Coordination are app-wide pages (all units). Unit content that has its own fixed colours is wrapped in `.doc`, which the app inverts in dark mode, so units do not need their own dark styles.
 
-Phone (under 760 px): a fixed bottom bar with icon tabs Home, This week, Planner, Calendar, More (More opens the sidebar). Keep page content clear of it (main has bottom padding).
+Layout fits any window: fluid root font size, main max-width 1100 px centred (1900 px for the Term planner), no page-level horizontal scroll from 320 to 2560 px (wide tables scroll inside their own card). Phone (under 760 px): a fixed bottom bar with icon tabs Home, This week, Planner, Calendar, More (More opens the sidebar). Keep page content clear of it (main has bottom padding).
 Version badge: the build writes `<meta name="st-build" content="VERSION BUILD">` near the top of index.html; the app compares it with the live site and shows "update ready" (and reloads by itself just after opening). Keep that meta tag in the first 4 KB.
 Term dates live in `panel/calendar.json` (CQU terms, census, breaks, exams, Victorian public holidays). The Term planner, Calendar and "Add to calendar" read it; unit chats only need week dates and `due_date`s in their panel-config.json.
 Settings is a grouped list (Appearance, Your progress, Calendar, Updates, About). Backups hold every localStorage key, so new progress features are backed up without changes.
