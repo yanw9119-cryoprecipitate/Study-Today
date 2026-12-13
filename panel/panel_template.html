@@ -335,6 +335,37 @@ function focusPage(){const c=FCFG(),on=!!FT;
  <p style="margin:8px 0">${on?`<button class="btn" onclick="focusStop()">Stop</button>`:`<button class="btn pri" onclick="focusStart('work')">Start</button> <button class="btn" onclick="focusStart('break')">Break</button>`}</p>
  <p class="ph" style="font-size:.85rem;margin:0">Minutes logged when a round finishes or you stop it.</p></div>
  <div class="card"><div class="grid2"><div><label>Focus minutes</label><input type="number" min="1" max="180" value="${c.work}" onchange="fSet('work',this.value)"></div><div><label>Break minutes</label><input type="number" min="1" max="60" value="${c.brk}" onchange="fSet('brk',this.value)"></div></div></div>`+focusStats()}
+/* ---------- Sync through the hidden Drive app folder (drive.appdata scope), merged key by key ---------- */
+const DSCOPE='https://www.googleapis.com/auth/drive.appdata',DNAME='studytoday-sync.json',DSKIP=['unit','navmin','fs','sec','offlineAt','lastBackup','dsyncAt','theme','newPerDay'];
+const DT={tok:null,exp:0};(()=>{const t=ls.get('dtoken',null);if(t&&t.exp>Date.now()){DT.tok=t.t;DT.exp=t.exp}})();
+const dOn=()=>!!(DT.tok&&DT.exp>Date.now()),dStatus=()=>!gSet()?'Needs ID':!ls.get('dwas',false)?'Off':dOn()?'On':'Tap Sync';
+function dToken(interactive){if(dOn())return Promise.resolve(DT.tok);if(!gSet())return Promise.reject(new Error('Add your client ID first.'));
+ return gLoadLib().then(()=>new Promise((res,rej)=>{const tc=google.accounts.oauth2.initTokenClient({client_id:GC.cid,scope:DSCOPE,callback:r=>{if(r.error)rej(new Error(r.error_description||r.error));else{DT.tok=r.access_token;DT.exp=Date.now()+(+r.expires_in||3600)*1000-60000;ls.set('dtoken',{t:DT.tok,exp:DT.exp});ls.set('dwas',true);res(DT.tok)}},error_callback:e=>rej(new Error('Sign-in closed'))});tc.requestAccessToken({prompt:interactive?(ls.get('dwas',false)?'':'consent'):'none'})}))}
+const dApi=(u,o={})=>fetch(u,Object.assign({},o,{headers:Object.assign({Authorization:'Bearer '+DT.tok},o.headers||{})})).then(r=>{if(!r.ok)throw new Error('Drive '+r.status);return r});
+const jp=v=>{try{return JSON.parse(v)}catch(e){return v}};
+function mergeKey(k,l,r){const a=jp(l),b=jp(r);
+ if(l==null)return r;if(r==null||l===r)return l;
+ if(/^(studied:|bm:|hl:)/.test(k)||k=='commsRead'||k=='focusLog'){if(Array.isArray(a)&&Array.isArray(b)){const seen=new Set(),o=[];a.concat(b).forEach(x=>{const id=JSON.stringify(x);if(!seen.has(id)){seen.add(id);o.push(x)}});return JSON.stringify(/^(studied:|bm:)/.test(k)?o.sort((x,y)=>x-y):o.slice(-500))}}
+ if(k=='blocks'&&Array.isArray(a)&&Array.isArray(b)){const ids=new Set(a.map(x=>x.id));return JSON.stringify(a.concat(b.filter(x=>!ids.has(x.id))))}
+ if(/^miss:/.test(k)&&a&&b&&typeof a=='object'){const o=Object.assign({},a);Object.keys(b).forEach(x=>{o[x]=Math.max(o[x]||0,b[x])});return JSON.stringify(o)}
+ if(/^srs:/.test(k)&&a&&b&&typeof a=='object'){const o=Object.assign({},a);Object.keys(b).forEach(x=>{if(!o[x]||(b[x].d>o[x].d))o[x]=b[x]});return JSON.stringify(o)}
+ if(/^note:/.test(k)&&typeof a=='string'&&typeof b=='string'){if(a.includes(b))return l;if(b.includes(a))return r;return JSON.stringify(a+'\n\n— other device —\n'+b)}
+ return l}
+function syncData(){const o=lsAll();DSKIP.forEach(k=>delete o[k]);return o}
+let DBUSY=false;
+async function driveSync(interactive){if(DBUSY)return;DBUSY=true;const msg=$('#d-msg');try{
+  if(msg)msg.textContent='Syncing…';await dToken(interactive);
+  const q=encodeURIComponent(`name='${DNAME}'`),L=await (await dApi(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id)`)).json(),id=L.files&&L.files[0]&&L.files[0].id;
+  let changed=0;if(id){const rem=await (await dApi(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`)).json();const rd=(rem&&rem.data)||{};
+   Object.keys(rd).forEach(k=>{if(DSKIP.includes(k)||SECRET.includes(k))return;const cur=localStorage.getItem(k),m=mergeKey(k,cur,rd[k]);if(m!==cur){try{localStorage.setItem(k,m);changed++}catch(e){}}})}
+  const body=JSON.stringify({app:'StudyToday',saved:new Date().toISOString(),data:syncData()});
+  if(id)await dApi(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body});
+  else{const bd='stb'+Date.now();await dApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:`--${bd}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:DNAME,parents:['appDataFolder']})}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${bd}--`})}
+  ls.set('dsyncAt',Date.now());if(interactive)toast(changed?`Synced, ${changed} item${changed>1?'s':''} updated here`:'Synced');if(changed){refreshNavBadge();route.keep=true;route()}else if(location.hash=='#settings'){route.keep=true;route()}
+ }catch(e){if(interactive)toast('Sync: '+e.message);if(msg)msg.textContent='Sync problem: '+e.message}finally{DBUSY=false}}
+function driveOff(){const t=DT.tok;DT.tok=null;DT.exp=0;try{localStorage.removeItem('dtoken');localStorage.removeItem('dwas')}catch(e){}if(t&&window.google&&google.accounts)try{google.accounts.oauth2.revoke(t)}catch(e){}toast('Sync off');route.keep=true;route()}
+addEventListener('load',()=>{if(ls.get('dwas',false)&&/^https?:$/.test(location.protocol))setTimeout(()=>{if(!navigator.onLine)return;dToken(false).then(()=>driveSync(false)).catch(()=>{})},2500)});
+let DSYT;document.addEventListener('visibilitychange',()=>{if(document.hidden&&ls.get('dwas',false)&&dOn()){clearTimeout(DSYT);DSYT=setTimeout(()=>driveSync(false),500)}});
 function navToggle(){if(matchMedia('(max-width:760px)').matches){$('#nav').classList.toggle('open');return}const on=!document.body.classList.contains('navmin');document.body.classList.toggle('navmin',on);ls.set('navmin',on);[30,250].forEach(t=>setTimeout(fitFrames,t))}
 document.addEventListener('keydown',e=>{if(e.key!=='['||e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target&&e.target.tagName;if(/^(INPUT|TEXTAREA|SELECT)$/.test(t)||(e.target&&e.target.isContentEditable))return;e.preventDefault();navToggle()});
 function fitFrames(){exFit();const b=document.body,tb=$('#tabbar'),res=tb&&getComputedStyle(tb).display!='none'?tb.offsetHeight:0,k=innerWidth>=2200?1.4:innerWidth>=1500?1.25:innerWidth>=1000?1.12:1;
@@ -626,7 +657,8 @@ function academicCalendar(){const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr
   <p class="ph" style="font-size:.78rem">${esc(CAL.holidays_note||'')}<br>${msgBody(CAL.note||'')}Sources: ${msgBody((CAL.source||'')+'; '+(CAL.holidays_source||''))}</p></div>`}
 
 /* ---------- Settings: grouped list with backup and restore of progress ---------- */
-function lsAll(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(['gtoken','gwas','icalData','icalUrl','icalAt','icalMode'].includes(k))continue;o[k]=localStorage.getItem(k)}}catch(e){}return o}
+const SECRET=['gtoken','gwas','icalData','icalUrl','icalAt','icalMode','dtoken','dwas','focus'];
+function lsAll(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SECRET.includes(k))continue;o[k]=localStorage.getItem(k)}}catch(e){}return o}
 function backupText(){return JSON.stringify({app:'StudyToday',version:APP_VERSION,saved:new Date().toISOString(),data:lsAll()},null,1)}
 function doBackup(share){const txt=backupText(),name=`studytoday-backup-${ymd(new Date())}.json`;ls.set('lastBackup',new Date().toISOString());
  const f=typeof File=='function'?new File([txt],name,{type:'application/json'}):null;
@@ -635,7 +667,7 @@ function copyBackup(){const t=backupText();(navigator.clipboard?navigator.clipbo
 let RS=null;
 function readRestore(txt){try{const o=JSON.parse(txt);if(o.app!='StudyToday'||!o.data||typeof o.data!='object')throw 0;RS=o;route.keep=true;route();$('#rs-prev')&&$('#rs-prev').scrollIntoView({block:'center'})}catch(e){toast('That is not a StudyToday backup.')}}
 function pickRestore(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>readRestore(r.result);r.readAsText(f)}
-function applyRestore(){if(!RS)return;try{const keep=['gtoken','gwas','icalData','icalUrl','icalAt','icalMode'].map(k=>[k,localStorage.getItem(k)]);localStorage.clear();Object.entries(RS.data).forEach(([k,v])=>localStorage.setItem(k,v));keep.forEach(([k,v])=>{if(v!=null)localStorage.setItem(k,v)})}catch(e){toast('Restore failed: '+e.message);return}RS=null;toast('Progress restored');setTimeout(()=>location.reload(),700)}
+function applyRestore(){if(!RS)return;try{const keep=SECRET.map(k=>[k,localStorage.getItem(k)]);localStorage.clear();Object.entries(RS.data).forEach(([k,v])=>localStorage.setItem(k,v));keep.forEach(([k,v])=>{if(v!=null)localStorage.setItem(k,v)})}catch(e){toast('Restore failed: '+e.message);return}RS=null;toast('Progress restored');setTimeout(()=>location.reload(),700)}
 let RESET=0;function resetAll(){if(Date.now()-RESET>4000){RESET=Date.now();toast('Tap again within 4 seconds to erase progress on this device');return}const keep=themePref();try{localStorage.clear();localStorage.setItem('theme',keep)}catch(e){}toast('Progress erased');setTimeout(()=>location.reload(),700)}
 function settingsPage(){const cur=themePref(),st=ALL.units.reduce((a,u)=>a+studied(u).length,0),bl=ls.get('blocks',[]).length,lb=ls.get('lastBackup',null),n=Object.keys(lsAll()).length;
  const row=(ic,b,sm,act,cls)=>`<button type="button" class="sx-row ${cls||''}" onclick="${act}"><span class="ic">${ic}</span><span class="rt"><b>${b}</b><small>${sm}</small></span></button>`;
@@ -659,6 +691,9 @@ ${icSettings()}
   ${row('📚','Study blocks','Set weekly study times','location.hash=\'#planner-blocks\'')}</div>
  <div class="sx-grp">Updates</div><div class="sx">
   ${row('🔄','Updates',`<span id="sx-ver">${verLine()}</span>`,'onVerTap()')}
+  <div class="sx-row" style="cursor:default;display:block"><div style="display:flex;gap:10px;align-items:center"><span class="ic">☁️</span><span class="rt" style="flex:1"><b>Sync <span class="chip ${dOn()?'done':''}">${dStatus()}</span></b><small id="d-msg">Keeps progress, notes, highlights and plans the same on your phone and laptop through a private app folder in your own Google Drive. ${ls.get('dsyncAt',0)?'Last sync '+new Date(ls.get('dsyncAt')).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''}</small></span></div>
+   <div style="margin-top:6px">${gSet()?`<button class="btn pri" onclick="driveSync(true)">${ls.get('dwas',false)?'Sync':'Connect'}</button> ${ls.get('dwas',false)?'<button class="btn" onclick="driveOff()">Disconnect</button>':''}`:`<small class="ph">Add your Google client ID first (Advanced below). Then open the sync setup.</small>`}</div>
+   <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">Sync setup</summary><ol style="padding-left:20px;font-size:.86rem;line-height:1.5;margin:8px 0 0"><li>Do the Google setup in Advanced below first, so you have a client ID saved (same ID for Calendar and sync).</li><li>Open <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">the Google Drive API page</a> and press <b>Enable</b>.</li><li>In Auth Platform > <b>Data Access</b> add the scope <b>.../auth/drive.appdata</b> (see, create and delete only its own configuration data).</li><li>Press <b>Connect</b> here on each device, sign in with the same Google account and allow it. The app only ever sees its own hidden folder, not your other Drive files.</li></ol><p class="ph" style="font-size:.78rem;margin:6px 0 0">Merging: studied weeks, bookmarks, highlights, study logs and flashcard schedules are combined. If a note was edited on both devices, both versions are kept. Settings like text size stay per device. Sign-in lasts about an hour and refreshes when you open the app or tap Sync.</p></details></div>
   <div class="sx-row" style="cursor:default"><span class="ic">📴</span><span class="rt"><b>Offline</b><small id="sx-off">Checking…</small></span><button class="btn mini" id="sx-offb" onclick="offlineSave()">Save</button></div>
   ${row('🌐','Newest site','Skips the copy saved on this phone',`location.href=SITE_URL+'?v='+Date.now().toString(36)`)}</div>
  <div class="sx-grp">About</div><div class="sx">
