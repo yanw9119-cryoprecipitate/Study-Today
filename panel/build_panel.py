@@ -102,6 +102,18 @@ units = []
 for d in sorted(glob.glob(os.path.join(CONTENT, "*", "panel-config.json"))):
     uid = os.path.basename(os.path.dirname(d))
     units.append(build_unit(uid, os.path.dirname(d)))
+# Units in the term that have no study project yet: panel/planned_units.json lists them so Home and the
+# Term planner show every unit. Shape: [{"id":"xyz","prefix":"XYZ","unit":"Name (CODE)","assessments":[{"name":..,"due":..,"due_date":..}],"weeks":[]}]
+have = {u["id"] for u in units}
+for pu in json.loads(rd(os.path.join(ROOT, "panel", "planned_units.json")) or "[]"):
+    if pu["id"] in have:
+        continue
+    cfg = {"unit": pu.get("unit", pu["id"]), "prefix": pu.get("prefix", pu["id"].upper()), "weeks": pu.get("weeks", []),
+           "assessments": pu.get("assessments", [])}
+    for a in cfg["assessments"]:
+        a["due_date"] = a.get("due_date") or guess_due(a.get("due", ""), cfg["weeks"])
+    wk = [{"n": w["n"], "topic": w.get("topic", ""), "dates": w.get("dates", ""), "notes": "", "questions": "", "cards": [], "audio": "", "glossary": []} for w in cfg["weeks"]]
+    units.append({"cfg": cfg, "weeks": wk, "assess": [], "exam": "", "id": pu["id"], "planned": True})
 data = {"units": units, "comms": build_comms(os.path.join(ROOT, "comms")),
         "cal": json.loads(rd(os.path.join(ROOT, "panel", "calendar.json")) or "{}"),
         "version": (rd(os.path.join(ROOT, "VERSION")) or "1.0.0").strip(),
