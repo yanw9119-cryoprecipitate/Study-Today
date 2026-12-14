@@ -300,15 +300,37 @@ function progressBody(u){const st=studied(u),tot=u.weeks.length||1,ws=weakStats(
  ${nd?`<p style="margin:8px 0">Next: <b>${esc(nd.a.name.replace(/\s*\(.*$/,''))}</b> ${dueChip(nd.n)}</p>`:''}
  <p style="margin:8px 0 0">${ws.n?'<a class="btn pri" href="#drill-weak">Drill weak</a> ':''}<a class="btn" href="#weeks">Weeks</a></p>`}
 function progressPage(){return `<h2>Progress</h2>`+ALL.units.map(u=>`<div class="card"><h3 style="margin-top:0">${pre(u)} · ${esc(uName(u))}</h3>${progressBody(u)}${u.id!=D.id?`<p style="margin:8px 0 0"><button class="btn" onclick="setUnit('${u.id}','#progress')">Open unit</button></p>`:''}</div>`).join('')}
-function search(q){q=q.toLowerCase();let r=[];D.weeks.forEach(w=>{[['notes',w.notes],['questions',w.questions]].forEach(([k,v])=>{if(v){const t=v.replace(/<[^>]+>/g,' ');const i=t.toLowerCase().indexOf(q);if(i>=0)r.push(`<p><a href="#week-${w.n}-${k}">Week ${w.n} ${k}</a>: …${esc(t.slice(Math.max(0,i-40),i+90))}…</p>`)}});
- w.cards.forEach(c=>{if((c[0]+c[1]).toLowerCase().includes(q))r.push(`<p><a href="#week-${w.n}-flashcards">Week ${w.n} card</a>: ${esc(c[0])}</p>`)});
- w.glossary.forEach(c=>{if((c[0]+c[1]).toLowerCase().includes(q))r.push(`<p><a href="#glossary">Glossary</a>: <b>${esc(c[0])}</b></p>`)})});
- const si=docSearch(q);return `<div class="card"><h3>Search: ${esc(q)}</h3>${si.rows.slice(0,25).concat(r).slice(0,60).join('')||(si.wait?'':'<p class="ph">No matches.</p>')}${si.wait?'<p class="ph">Searching the full documents…</p>':''}${si.err?'<p class="ph" style="font-size:.8rem">Full documents are searched when the site is online.</p>':''}</div>`}
+function searchScope(h){let m;h=h||'home';if(m=h.match(/^week-(\d+)/))return {k:'week',n:+m[1],ph:'Search Week '+m[1]};
+ if(h=='weeks'||h=='exam')return {k:'weeks',ph:'Search weeks'};if(h=='home'||h=='')return {k:'all',ph:'Search all'};
+ const P={glossary:'Search glossary',comms:'Search messages',digests:'Search digests',assess:'Search assessments',tools:'Search tools',progress:'Search progress',saved:'Search saved',focus:'Search focus',review:'Search cards','drill-all':'Search cards','drill-weak':'Search cards',calendar:'Search calendar',settings:'Search settings'};
+ return {k:'page',ph:P[h]||(h.startsWith('planner')?'Search planner':'Search page')}}
+function pageFilter(){const q=(($('#q')||{}).value||'').trim().toLowerCase(),v=$('#view');if(!v)return;v.querySelectorAll('.pnone').forEach(e=>e.remove());
+ const sel='.msg,tr,.row,li,.wchip,.card,details.sec,.ttile,.sx-row,.sx,.tgrid',all=[...v.querySelectorAll(sel)].filter(e=>!e.closest('.pbar'));
+ all.forEach(e=>e.style.display='');v.querySelectorAll('.sx-grp').forEach(g=>g.style.display='');if(q.length<2)return;
+ const leaf=e=>!e.querySelector(sel),hit=e=>e.textContent.toLowerCase().includes(q);
+ all.filter(leaf).forEach(e=>{if(!hit(e))e.style.display='none'});
+ all.filter(e=>!leaf(e)).reverse().forEach(e=>{const ls=[...e.querySelectorAll(sel)].filter(leaf);if(ls.length&&ls.every(x=>x.style.display=='none'))e.style.display='none';else if(e.tagName=='DETAILS'&&ls.some(x=>x.style.display!='none'))e.open=true});
+ v.querySelectorAll('.sx-grp').forEach(g=>{g.style.display='';if(q.length>=2){const n=g.nextElementSibling;if(n&&n.style.display=='none')g.style.display='none'}});
+ if(all.length&&all.every(e=>e.style.display=='none'||e.closest('[style*="display: none"]')))v.insertAdjacentHTML('beforeend','<p class="ph pnone">No matches on this page.</p>')}
+function sgo(u,h){$('#q').value='';goUnit(u,h)}
+function search(q,sc){q=q.toLowerCase();sc=sc||searchScope('home');const sn=t=>{const i=t.toLowerCase().indexOf(q);return i<0?null:esc(t.slice(Math.max(0,i-40),i+90))};
+ if(sc.k=='msgs'){const r=ALLM.filter(m=>(String(m.subject||'')+' '+(m.headline||'')+' '+(m.summary||'')+' '+(m.body||'')).toLowerCase().includes(q)).slice(0,40).map(m=>`<p><a href="#${DTYPES.includes(m.type)?'digests':'comms'}">${esc(m.headline||m.subject||m.id)}</a> <span class="ph">${who(m.from)}</span></p>`);
+  return `<div class="card"><h3>${sc.ph}: ${esc(q)}</h3>${r.join('')||'<p class="ph">No matches.</p>'}</div>`}
+ const units=sc.k=='all'?ALL.units:[D],multi=units.length>1,r=[],doNotes=sc.k!='gloss',doG=sc.k=='all'||sc.k=='gloss'||sc.k=='week';
+ units.forEach(u=>{const pf=multi?pre(u)+' ':'',L=(a,h)=>`<a href="javascript:sgo('${u.id}','${h}')">${pf}${a}</a>`;
+  u.weeks.filter(w=>sc.k!='week'||w.n==sc.n).forEach(w=>{
+   if(doNotes){[['notes',w.notes],['questions',w.questions]].forEach(([k,v])=>{if(v){const t=v.replace(/<[^>]+>/g,' '),x=sn(t);if(x)r.push(`<p>${L('Week '+w.n+' '+k,'#week-'+w.n+'-'+k)}: …${x}…</p>`)}});
+    w.cards.forEach(c=>{if((c[0]+c[1]).toLowerCase().includes(q))r.push(`<p>${L('Week '+w.n+' card','#week-'+w.n+'-flashcards')}: ${esc(c[0])}</p>`)})}
+   if(doG)w.glossary.forEach(c=>{if((c[0]+c[1]).toLowerCase().includes(q))r.push(`<p>${sc.k=='week'?L('Week '+w.n+' glossary','#week-'+w.n+'-glossary'):L('Glossary','#glossary')}: <b>${esc(c[0])}</b></p>`)})})});
+ const si=doNotes?docSearch(q,units,sc.k=='week'?sc.n:null,multi):{rows:[],wait:false,err:false};
+ const back=sc.k=='week'?`<p style="margin:0 0 8px"><a class="btn mini" href="javascript:sgo('${D.id}','#week-${sc.n}')">Back</a></p>`:'';
+ return `<div class="card"><h3>${sc.ph}: ${esc(q)}</h3>${back}${si.rows.slice(0,25).concat(r).slice(0,60).join('')||(si.wait?'':'<p class="ph">No matches.</p>')}${si.wait?'<p class="ph">Searching the full documents…</p>':''}${si.err?'<p class="ph" style="font-size:.8rem">Full documents are searched when the site is online.</p>':''}</div>`}
 /* full-document search: search/<unit>.json (built from week files that load separately) is fetched on the first search only */
 const SI={};
-function docSearch(q){const rows=[];let wait=false,err=false;const u=D.id;
- if(SI[u]===undefined){SI[u]='load';fetch('search/'+u+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{SI[u]=j;if(($('#q').value||'').trim().length>1){route.keep=true;route()}}).catch(()=>{SI[u]=location.protocol=='file:'?'err':[]})}
- const v=SI[u];if(v=='load')wait=true;else if(v=='err')err=true;else if(Array.isArray(v)){const lq=q.toLowerCase();v.forEach(([n,k,t])=>{let i=t.toLowerCase().indexOf(lq),c=0;while(i>=0&&c<2&&rows.length<40){rows.push(`<p><a href="#week-${n}-${k}">Week ${n} notes</a>: …${esc(t.slice(Math.max(0,i-50),i+110))}…</p>`);c++;i=t.toLowerCase().indexOf(lq,i+300)}})}
+function docSearch(q,units,wn,multi){const rows=[];let wait=false,err=false;
+ units.forEach(un=>{const u=un.id;
+  if(SI[u]===undefined){SI[u]='load';fetch('search/'+u+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{SI[u]=j;if(($('#q').value||'').trim().length>1){route.keep=true;route()}}).catch(()=>{SI[u]=location.protocol=='file:'?'err':[]})}
+  const v=SI[u];if(v=='load')wait=true;else if(v=='err')err=true;else if(Array.isArray(v)){const lq=q.toLowerCase();v.forEach(([n,k,t])=>{if(wn!=null&&n!=wn)return;let i=t.toLowerCase().indexOf(lq),c=0;while(i>=0&&c<2&&rows.length<40){rows.push(`<p><a href="javascript:sgo('${u}','#week-${n}-${k}')">${multi?pre(un)+' ':''}Week ${n} notes</a>: …${esc(t.slice(Math.max(0,i-50),i+110))}…</p>`);c++;i=t.toLowerCase().indexOf(lq,i+300)}})}});
  return {rows,wait,err}}
 function route(){homeTop();let h=(location.hash||'#home').slice(1);const v=$('#view');let m;
  if(h=='comms'&&route.last!='comms')CSNAP=new Set(unreadIds());if(h=='digests'&&route.last!='digests')DSNAP=new Set(dgUnread());route.last=h;
@@ -317,7 +339,8 @@ function route(){homeTop();let h=(location.hash||'#home').slice(1);const v=$('#v
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+h.split('-').slice(0,2).join('-')||a.getAttribute('href')=='#'+h||a.getAttribute('href')=='#'+h.split('-')[0]));
  const tb=h.startsWith('week')?(h=='weeks'?'home':'week'):h=='tools'?'home':h.split('-')[0];document.querySelectorAll('#tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.t==tb));
  const q=$('#q').value.trim();
- if(q.length>1)v.innerHTML=search(q);
+ const sc=searchScope(h);$('#q').placeholder=sc.ph;
+ if(q.length>1&&sc.k!='page')v.innerHTML=search(q,sc);
  else if(h=='home')v.innerHTML=home();
  else if(h=='weeks')v.innerHTML=weeksPage();
  else if(h=='tools')v.innerHTML=toolsPage();
@@ -338,7 +361,7 @@ function route(){homeTop();let h=(location.hash||'#home').slice(1);const v=$('#v
  else if(h=='settings')v.innerHTML=settingsPage();
  else v.innerHTML=home();
  if(!$('#vslm')&&!$('#exm')){const f=v.firstElementChild,t=f&&f.tagName=='H2'?f.innerHTML:(q.length>1?'Search':({home:'Home',weeks:'Weeks',tools:'Tools',glossary:'Glossary',calendar:'Calendar',comms:'Coordination',settings:'Settings'}[h]||(h.startsWith('planner')?'Planner':'StudyToday')));if(f&&f.tagName=='H2')f.remove();v.insertAdjacentHTML('afterbegin',`<div class="pbar"><span id="pm"></span><h2>${t}</h2><span id="pq"></span><span id="pe"></span></div>`)}
- const el=$('#cards');if(el)cards(el);const ex=$('#ex');if(ex){ex.srcdoc=embedExam(D.exam)}
+ const el=$('#cards');if(el)cards(el);if(sc.k=='page')pageFilter();const ex=$('#ex');if(ex){ex.srcdoc=embedExam(D.exam)}
  document.body.classList.toggle('wide',h=='planner-term');document.body.classList.toggle('exam',h=='exam');document.body.classList.toggle('vw',!/^(home|weeks|tools|settings|progress|exam)$/.test(h));if(h!='exam')exFull(false);placeTop();exFit();fitFrames();requestAnimationFrame(fitFrames);[150,400,900].forEach(t=>setTimeout(fitFrames,t));$('#upill').textContent=pre(D)+' ▾';$('#nav').classList.remove('open');if(!route.keep)window.scrollTo(0,0);route.keep=false;focusTick();setBadges();if(h=='settings')offlineInfo();if(/^week-\d+/.test(h)){const dc=$('#view .doc');if(dc&&!dc.querySelector('iframe')){hlInstallInline()}}}
 function unitPill(){$('#nav').classList.add('open')}
 function setUnit(id,hash){try{localStorage.setItem('unit',id)}catch(e){}D=ALL.units.find(u=>u.id==id)||D;$('#nav').innerHTML=navHtml();hash=hash||(/^#week-/.test(location.hash)?'#weeks':location.hash||'#home');if(location.hash==hash){route.keep=true;route()}else location.hash=hash}
@@ -483,7 +506,7 @@ function newsHtml(){const L=newsItems(),ds=new Date().toLocaleDateString(undefin
  return `<div class="paper">${mast}${st(lead,true)}<div class="pcols">${rest.map(m=>st(m)).join('')}</div><p style="margin:10px 0 0;text-align:center"><a class="btn mini" href="#digests">All news</a></p></div>`}
 function digestCard(m){return `<div class="card msg" id="m-${esc(m.id)}">${imgOk(m.image)?`<img class="dgimg" src="${esc(m.image)}" alt="${esc(m.image_alt||m.headline||'')}" loading="lazy" onerror="this.remove()">`:''}<div class="meta"><span class="chip ${esc(m.type)}">${esc(m.type)}</span> ${DSNAP.has(m.id)?'<span class="chip done">New</span> ':''}<b>${who(m.from)}</b> · ${msgDate(m)}</div><h4>${esc(m.headline||m.subject||m.id)}</h4>${m.headline&&m.subject&&m.headline!=m.subject?`<p class="ph" style="margin:0 0 6px">${esc(m.subject)}</p>`:''}<div class="body">${msgBody(m.body||'')}</div></div>`}
 function drawDigests(){const el=$('#dgl');if(!el)return;document.querySelectorAll('#dgt .tab').forEach(b=>b.classList.toggle('active',b.dataset.t==DG.type));
- const L=DIGS.filter(m=>(DG.type=='all'||m.type==DG.type)&&(DG.unit=='all'||m.from==DG.unit||m.to==DG.unit||m.to=='all'));el.innerHTML=L.length?L.map(digestCard).join(''):'<div class="card ph">Nothing here yet. Unit chats post reminders, digests and reports to this page.</div>'}
+ const L=DIGS.filter(m=>(DG.type=='all'||m.type==DG.type)&&(DG.unit=='all'||m.from==DG.unit||m.to==DG.unit||m.to=='all'));el.innerHTML=L.length?L.map(digestCard).join(''):'<div class="card ph">Nothing here yet. Unit chats post reminders, digests and reports to this page.</div>';pageFilter()}
 function digestsPage(){const ids=[...new Set(DIGS.map(m=>m.from))];
  return `<h2>Digests</h2><div class="card"><p style="margin:0">Reminders, daily or weekly digests and reports from the unit chats. Newest first. <b>${DIGS.length}</b> item${DIGS.length==1?'':'s'}.</p></div>
  <div class="ctl"><select onchange="DG.unit=this.value;drawDigests()"><option value="all">All units</option>${ids.map(x=>`<option value="${esc(x)}" ${DG.unit==x?'selected':''}>${who(x)}</option>`).join('')}</select><div class="tabs" id="dgt" style="margin:0">${['all',...DTYPES].map(t=>`<button class="tab" data-t="${t}" onclick="DG.type='${t}';drawDigests()">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div><div id="dgl"></div>`}
@@ -511,7 +534,7 @@ function comms(){const op=openReqs(),ids=[...new Set(['coordinator','william',..
  <label style="font-size:.85rem"><input type="checkbox" ${CF.open?'checked':''} onchange="CF.open=this.checked;drawComms()"> Open</label> <label style="font-size:.85rem"><input type="checkbox" ${CF.nr?'checked':''} onchange="CF.nr=this.checked;drawComms()"> Need reply</label> <label style="font-size:.85rem"><input type="checkbox" ${CF.nw?'checked':''} onchange="CF.nw=this.checked;drawComms()"> New</label></div><div id="msgs"></div>`}
 function drawComms(){const el=$('#msgs');if(!el)return;document.querySelectorAll('.ctl .tab').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase()==CF.type));
  const L=MSGS.filter(m=>(CF.unit=='all'||m.from==CF.unit||m.to==CF.unit||m.to=='all')&&(CF.type=='all'||m.type==CF.type)&&(!CF.open||isOpen(m))&&(!CF.nr||(isOpen(m)&&m.to=='william'))&&(!CF.nw||CSNAP.has(m.id))).slice().reverse();
- el.innerHTML=L.length?L.map(msgCard).join(''):'<div class="card ph">No messages match these filters.</div>'}
+ el.innerHTML=L.length?L.map(msgCard).join(''):'<div class="card ph">No messages match these filters.</div>';pageFilter()}
 function showMsg(id){CF.unit='all';CF.type='all';CF.open=false;CF.nr=false;CF.nw=false;if(location.hash!='#comms'){location.hash='#comms';setTimeout(()=>showMsg(id),50);return}route();const e=document.getElementById('m-'+id);if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.style.outline='2px solid var(--accent)'}}
 function compose(o){if(location.hash!='#comms'){location.hash='#comms';setTimeout(()=>compose(o),50);return}const el=$('#composer');if(!el)return;
  const ids=['coordinator','william',...ALL.units.map(u=>u.id)],sel=(id,opts,v)=>`<select id="${id}" oninput="composeOut()">${opts.map(x=>`<option value="${esc(x)}" ${x==v?'selected':''}>${x?esc(x):'(none)'}</option>`).join('')}</select>`;
@@ -957,7 +980,7 @@ icLoad();if(IC.mode=='link'&&IC.url&&Date.now()-IC.at>30*6e4)icFetch().then(()=>
 /* search results: clear the search box so the clicked result opens */
 $('#view').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&$('#q').value.trim()){$('#q').value='';if(a.getAttribute('href')==location.hash){e.preventDefault();route()}}});
 $('#nav').innerHTML=navHtml();$('#menu').onclick=()=>navToggle();if(ls.get('navmin',false))document.body.classList.add('navmin');$('#tbMore').onclick=e=>{e.stopPropagation();$('#nav').classList.toggle('open')};
-document.addEventListener('click',e=>{const n=$('#nav');if(n.classList.contains('open')&&!n.contains(e.target)&&!e.target.closest('#menu,#tbMore'))n.classList.remove('open')});$('#q').oninput=route;addEventListener('hashchange',route);route();checkVersion(true);
+document.addEventListener('click',e=>{const n=$('#nav');if(n.classList.contains('open')&&!n.contains(e.target)&&!e.target.closest('#menu,#tbMore'))n.classList.remove('open')});$('#q').oninput=()=>{const sc=searchScope((location.hash||'#home').slice(1));if(sc.k=='page'&&!(/^week-/.test(route.last||''))){pageFilter();return}route()};addEventListener('hashchange',route);route();checkVersion(true);
 </script>
 </body>
 </html>
