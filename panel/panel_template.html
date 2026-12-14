@@ -83,9 +83,9 @@ nav a.wchip{padding:0;display:flex}.wchip.soon{color:var(--muted);font-weight:50
 .sec>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:1.05rem}.sec>summary::-webkit-details-marker{display:none}.sec>summary::after{content:"▾";transition:transform .15s;color:var(--mut,#888)}.sec:not([open])>summary::after{transform:rotate(-90deg)}.sec[open]>summary{margin-bottom:8px}.sec>summary .ph{font-weight:400;font-size:.8rem}
 .badge2{float:right;background:var(--accent);color:#fff;border-radius:999px;font-size:.7rem;padding:0 7px;font-weight:700}.wkchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.wkchips a{padding:2px 9px;border-radius:999px;border:1px solid var(--line,#ccc);font-size:.8rem;text-decoration:none}
 body.exam .pfoot{display:none}
-.top.moved{display:none}.vrow2{display:flex;align-items:center;gap:8px;padding:8px 0}.vrow2 .vtabs{padding:0;flex:0 1 auto;min-width:0}#vslq{flex:1;min-width:120px;display:flex}#vslq input,#exq input{flex:1;min-width:0;padding:7px 10px;font-size:.9rem;border-radius:8px;border:1px solid var(--card-border);background:var(--card);color:var(--text)}#vslm,#exm{display:flex;gap:6px;align-items:center}#vsle{display:contents}
+.top.moved{display:none}.pbar{display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}.pbar h2{margin:0;font-size:1.15rem;flex:none}#pq{flex:1;min-width:140px;display:flex}#pq input{flex:1;min-width:0;padding:8px 10px;font-size:.92rem;border-radius:8px;border:1px solid var(--card-border);background:var(--card);color:var(--text)}#pm{display:flex;gap:6px;align-items:center}#pe{display:contents}.vrow2{display:flex;align-items:center;gap:8px;padding:8px 0}.vrow2 .vtabs{padding:0;flex:0 1 auto;min-width:0}#vslq{flex:1;min-width:120px;display:flex}#vslq input,#exq input{flex:1;min-width:0;padding:7px 10px;font-size:.9rem;border-radius:8px;border:1px solid var(--card-border);background:var(--card);color:var(--text)}#vslm,#exm{display:flex;gap:6px;align-items:center}#vsle{display:contents}
 .exbar #exq{flex:1;display:flex;min-width:120px}.exbar{gap:8px}
-@media(max-width:760px){.vtool .menu,.exbar .menu{display:none}.vrow2{flex-wrap:wrap}.vrow2 .vtabs{flex:1 1 100%}#vslq{flex:1 1 100%}.vtool .upill,.exbar .upill{height:34px;padding:0 10px}}
+@media(max-width:760px){.vtool .menu,.exbar .menu,.pbar .menu{display:none}#pq{flex:1 1 100%;order:5}.vrow2{flex-wrap:wrap}.vrow2 .vtabs{flex:1 1 100%}#vslq{flex:1 1 100%}.vtool .upill,.exbar .upill{height:34px;padding:0 10px}}
 .vwin{display:flex;flex-direction:column;border:1px solid var(--card-border);border-radius:12px;background:var(--card);overflow:hidden;height:calc(100dvh - 130px)}.vtool{padding:8px 10px 0;border-bottom:1px solid var(--card-border)}.vt1{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.vtitle{font-size:1.05rem}.vtr{display:flex;gap:6px;flex-wrap:wrap}.vtabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0}.vtabs .tab{white-space:nowrap}
 body:has(#vwin) .pfoot{display:none}@media(min-width:761px){body:has(#vwin) main{padding-bottom:0}}
 .vmn{padding:8px 10px;border-bottom:1px solid var(--card-border)}.vmn textarea{width:100%;min-height:90px}.vbody{flex:1;min-height:0;overflow:auto}.vbody .doc{padding:10px 14px}.vbody .doc.ifr{padding:0;height:100%;zoom:1!important}#view .vbody iframe:not(#ex){height:100%!important;min-height:0!important;border:0!important;border-radius:0!important;display:block}.vbody>#cards{padding:10px 14px}
@@ -241,9 +241,10 @@ function vmToggle(){const m=$('#vmn');if(m){m.hidden=!m.hidden;if(!m.hidden){con
 let _pt=null;
 function homeTop(){const q=$('#q'),menu=$('#menu'),up=$('#upill'),gf=document.querySelector('.gfull'),top=document.querySelector('.top');if(!q||!top||q.parentNode===top)return;_pt={had:document.activeElement===q,pos:q.selectionStart};top.append(menu,up,q,gf);top.classList.remove('moved')}
 function placeTop(){const q=$('#q'),menu=$('#menu'),up=$('#upill'),gf=document.querySelector('.gfull'),top=document.querySelector('.top');if(!q||!top)return;const had=_pt?_pt.had:document.activeElement===q,pos=_pt?_pt.pos:q.selectionStart;_pt=null;
- const wm=$('#vslm'),wq=$('#vslq'),we=$('#vsle'),em=$('#exm'),eq=$('#exq');
+ const wm=$('#vslm'),wq=$('#vslq'),we=$('#vsle'),em=$('#exm'),eq=$('#exq'),pm=$('#pm'),pq=$('#pq'),pe=$('#pe');
  if(wm&&wq&&we){wm.append(menu,up);wq.append(q);we.append(gf);top.classList.add('moved')}
  else if(em&&eq){em.append(menu,up);eq.append(q);top.classList.add('moved')}
+ else if(pm&&pq&&pe){pm.append(menu,up);pq.append(q);pe.append(gf);top.classList.add('moved')}
  else if(q.parentNode!==top){top.append(menu,up,q,gf);top.classList.remove('moved')}
  else top.classList.remove('moved');
  if(had){q.focus();try{q.setSelectionRange(pos,pos)}catch(e){}}}
@@ -326,6 +327,7 @@ function route(){homeTop();let h=(location.hash||'#home').slice(1);const v=$('#v
  else if(h=='comms'){v.innerHTML=comms();drawComms();markRead()}
  else if(h=='settings')v.innerHTML=settingsPage();
  else v.innerHTML=home();
+ if(!$('#vslm')&&!$('#exm')){const f=v.firstElementChild,t=f&&f.tagName=='H2'?f.innerHTML:(q.length>1?'Search':({home:'Home',weeks:'Weeks',tools:'Tools',glossary:'Glossary',calendar:'Calendar',comms:'Coordination',settings:'Settings'}[h]||(h.startsWith('planner')?'Planner':'StudyToday')));if(f&&f.tagName=='H2')f.remove();v.insertAdjacentHTML('afterbegin',`<div class="pbar"><span id="pm"></span><h2>${t}</h2><span id="pq"></span><span id="pe"></span></div>`)}
  const el=$('#cards');if(el)cards(el);const ex=$('#ex');if(ex){ex.srcdoc=embedExam(D.exam)}
  document.body.classList.toggle('wide',h=='planner-term');document.body.classList.toggle('exam',h=='exam');document.body.classList.toggle('vw',!/^(home|weeks|tools|settings|progress|exam)$/.test(h));if(h!='exam')exFull(false);placeTop();exFit();fitFrames();requestAnimationFrame(fitFrames);[150,400,900].forEach(t=>setTimeout(fitFrames,t));$('#upill').textContent=pre(D)+' ▾';$('#nav').classList.remove('open');if(!route.keep)window.scrollTo(0,0);route.keep=false;focusTick();setBadges();if(h=='settings')offlineInfo();if(/^week-\d+/.test(h)){const dc=$('#view .doc');if(dc&&!dc.querySelector('iframe')){hlInstallInline()}}}
 function unitPill(){$('#nav').classList.add('open')}
