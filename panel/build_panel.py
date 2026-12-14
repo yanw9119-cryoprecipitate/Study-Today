@@ -119,6 +119,7 @@ data = {"units": units, "comms": build_comms(os.path.join(ROOT, "comms")),
         "version": (rd(os.path.join(ROOT, "VERSION")) or "1.0.0").strip(),
         "files": sorted(os.path.relpath(os.path.join(dp, f), ROOT).replace(os.sep, "/") for dp, _, fs in os.walk(CONTENT) for f in fs if f.lower().endswith((".html", ".csv", ".txt", ".json", ".png", ".jpg", ".jpeg", ".svg", ".mp3", ".m4a")))
                  + sorted(os.path.relpath(os.path.join(dp, f), ROOT).replace(os.sep, "/") for dp, _, fs in os.walk(os.path.join(ROOT, "comms", "img")) for f in fs if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".svg")))}
+data["filesMB"] = round(sum(os.path.getsize(os.path.join(ROOT, f)) for f in data["files"] if os.path.exists(os.path.join(ROOT, f))) / 1048576, 1)
 tpl = rd(os.path.join(ROOT, "panel", "panel_template.html"))
 blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 # Build id: changes whenever the content or the template changes, so the app's update badge
