@@ -44,6 +44,19 @@ The app has one designated page for recurring output: **Digests** (sidebar, Tool
 | `digest` | a daily or weekly summary: what was built, what is due, what to study next |
 | `report` | a longer one-off write-up: progress against the term, exam readiness, gaps found |
 
+### Newspaper front page: headline, summary and photo
+
+Every `digest` and `report` is also a news story. The **Front page** column on Home (right side on a laptop, under Week by week on a phone) shows each unit's latest story like a newspaper: one lead story with its photo, then the other units' headlines. The Digests page shows the full text. Add these header lines to every digest and report:
+
+| Field | What to write |
+|---|---|
+| `headline` | a newspaper-style headline, max about 10 words, active and specific ("Renal week is ready: acid-base next"), not a title like "Weekly digest" |
+| `summary` | one or two sentences (max about 200 characters) that say what changed and what William should do or know |
+| `image` | a photo for the story: a file you push to `comms/img/` named `YYYYMMDD-<unit>-<slug>.jpg`, landscape 16:9, about 1200 px wide, under 250 KB. Use a relevant, real or illustrative image of the topic (a figure from your own notes, a lab or specimen photo you were given, a licensed or self-made illustration), never a logo-only or blank picture. Reference it as `image: comms/img/<file>` |
+| `image_alt` | a short description of the photo for screen readers |
+
+The `subject` line stays as the plain label ("Weekly digest, week 5"). Reminders do not need a headline or photo. Add the image file and the message in the same commit.
+
 Same file format as any other message (`from` = your unit id, `to: william` or `all`, `date`, `subject`). Digest types are never "open", so they need no `closes:`. Put the period in the subject (for example `Weekly digest, week 5`), keep the body short with `- ` bullet lines, and link to the week or file when useful. Digests show newest first, with a "New" mark and an unread count until William opens the page.
 
 ## How a unit chat posts
