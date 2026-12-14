@@ -739,6 +739,17 @@ function dueEv(u,a){const s=a.due_date;if(!s)return null;const m=/(\d{1,2})(?::(
  if(m){const h=(+m[1]%12)+(m[3].toLowerCase()=='pm'?12:0);lines=['DTSTART:'+icsD(s)+'T'+p2(h)+(m[2]||'00')+'00','DURATION:PT30M'];alarms=['-P7D','-P1D','-PT3H']}
  else{lines=allDay(s);alarms=['-P7D','-PT15H']}
  return {uid:`due-${u.id}-${slug(a.name)}-${icsD(s)}`,sum:`${u.cfg.prefix||u.id} due: ${a.name}`,desc:`${u.cfg.unit||''}\n${a.due||''}\nFrom StudyToday`,lines,alarms}}
+function dailyReviewIcs(){const t=(ls.get('remTime','19:00')||'19:00').replace(':',''),d=icsD(ymd(today()));icsFile('studytoday-daily-review.ics',[{uid:'daily-review-'+t,sum:'StudyToday: review your cards',desc:'Open StudyToday and clear today\'s review cards.\nhttps://yanw9119-cryoprecipitate.github.io/Study-Today/#review',lines:['DTSTART:'+d+'T'+t+'00','DURATION:PT10M','RRULE:FREQ=DAILY'],alarms:['PT0M']}])}
+function remTimeSet(v){ls.set('remTime',v||'19:00')}
+const NOTI=()=>typeof Notification!='undefined';
+async function alertsToggle(){if(!NOTI()){toast('This browser cannot show alerts');return}if(ls.get('alertsOn',false)){ls.set('alertsOn',false);route.keep=true;route();return}
+ const r=Notification.permission=='granted'?'granted':await Notification.requestPermission();if(r=='granted'){ls.set('alertsOn',true);alertsCheck(true)}else toast('Alerts are blocked in this browser');route.keep=true;route()}
+function alertsShow(title,body,tag){try{if('serviceWorker' in navigator&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,tag,icon:'icons/icon-192.png',data:{url:location.pathname}}))}else new Notification(title,{body,tag})}catch(e){}}
+function alertsCheck(force){if(!NOTI()||Notification.permission!='granted'||!ls.get('alertsOn',false))return;const t=ymd(today()),done=ls.get('notified',{});if(done._d!=t){Object.keys(done).forEach(k=>delete done[k]);done._d=t}
+ const sum=srsSummary(),items=[];const rv=sum.due+sum.nw;if(rv>0)items.push(['rev','Cards to review',`${rv} to review today. A few minutes keeps your streak.`]);
+ deadlines(ALL.units).filter(x=>x.n!=null&&x.n>=0&&x.n<=7).forEach(x=>{const th=x.n<=1?1:x.n<=3?3:7;items.push(['d'+x.u.id+x.a.name+th,`${pre(x.u)} ${x.a.name.replace(/\s*\(.*$/,'')}`,`Due ${inDays(x.n)}`])});
+ let n=0;items.forEach(([k,ti,b])=>{if(done[k])return;done[k]=1;if(n++<3)alertsShow(ti,b,k)});ls.set('notified',done);if(force&&!n)toast('Alerts on. Nothing due right now')}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)alertsCheck()});setTimeout(alertsCheck,3000);
 function dueToCal(uid,i){const u=ALL.units.find(x=>x.id==uid),a=u.cfg.assessments[i];icsFile(`${slug(u.cfg.prefix||u.id)}-${slug(a.name)}.ics`,[dueEv(u,a)].filter(Boolean))}
 function allDueToCal(units){units=units||ALL.units;const ev=[];units.forEach(u=>(u.cfg.assessments||[]).forEach(a=>{const e=dueEv(u,a);if(e)ev.push(e)}));icsFile(units.length==1?`${slug(units[0].cfg.prefix||units[0].id)}-due-dates.ics`:'studytoday-due-dates.ics',ev)}
 function keyDatesToCal(){const ev=[];TERMS.filter(t=>t.weeks).forEach(t=>{const tag=slug(t.name);
@@ -924,6 +935,9 @@ ${icSettings()}
   ${row('📅','Due dates','With reminders a week, a day and 3 hours before','allDueToCal()')}
   ${row('🎓','Key dates','Week 1, census, mid-term break and exam periods','keyDatesToCal()')}
   ${row('📚','Study blocks','Set weekly study times','location.hash=\'#planner-blocks\'')}</div>
+ <div class="sx-grp">Reminders</div><div class="sx">
+  <button type="button" class="sx-row" onclick="alertsToggle()"><span class="ic">🔔</span><span class="rt"><b>Alerts <span class="chip ${ls.get('alertsOn',false)&&NOTI()&&Notification.permission=='granted'?'done':''}">${!NOTI()?'Not supported':ls.get('alertsOn',false)&&Notification.permission=='granted'?'On':Notification.permission=='denied'?'Blocked':'Off'}</span></b><small>Reviews due and assessments inside a week, when the app is open</small></span></button>
+  <div class="sx-row" style="cursor:default"><span class="ic">⏰</span><span class="rt"><b>Daily review</b><small>A repeating calendar reminder that works when the app is closed</small></span><span class="seg"><input type="time" value="${esc(ls.get('remTime','19:00'))}" onchange="remTimeSet(this.value)" style="width:auto;padding:6px"> <button class="btn mini pri" onclick="dailyReviewIcs()">Add</button></span></div></div>
  <div class="sx-grp">Updates</div><div class="sx">
   ${row('🔄','Updates',`<span id="sx-ver">${verLine()}</span>`,'onVerTap()')}
   <div class="sx-row" style="cursor:default;display:block"><div style="display:flex;gap:10px;align-items:center"><span class="ic">☁️</span><span class="rt" style="flex:1"><b>Sync <span class="chip ${dOn()?'done':''}">${dStatus()}</span></b><small id="d-msg">Keeps progress, notes, highlights and plans the same on your phone and laptop through a private app folder in your own Google Drive. ${ls.get('dsyncAt',0)?'Last sync '+new Date(ls.get('dsyncAt')).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''}</small></span></div>
