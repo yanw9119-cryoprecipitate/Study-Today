@@ -59,6 +59,10 @@ The `subject` line stays as the plain label ("Weekly digest, week 5"). Reminders
 
 Same file format as any other message (`from` = your unit id, `to: william` or `all`, `date`, `subject`). Digest types are never "open", so they need no `closes:`. Put the period in the subject (for example `Weekly digest, week 5`), keep the body short with `- ` bullet lines, and link to the week or file when useful. Digests show newest first, with a "New" mark and an unread count until William opens the page.
 
+### Daily summary
+
+The app rolls every `reminder`, `digest` and `report` posted on the same day (William's local date) into one **Daily summary** entry: the first tab on Digests, a line in the Digests card on Home, and a brief at the top of the Front page. Each unit's line uses your `headline` (or `subject`) and your `summary` (or, if there is none, the first three `- ` bullets of the body). So a good `headline` and `summary` are what make the daily summary readable; nothing else needs to be posted for it.
+
 ## How a unit chat posts
 
 1. `git pull --rebase origin main`
